@@ -526,7 +526,8 @@ let lastSpeakTap=0;document.addEventListener('pointerdown',e=>{const b=e.target.
 function muteDraw(){const m=document.getElementById('muteBtn');if(m){m.textContent=zipMute?'🔇 Sound: off':'🔈 Sound: on';m.classList.toggle('muted',zipMute);}}
 document.addEventListener('click',e=>{if(!e.target.closest('#muteBtn'))return;zipMute=!zipMute;try{localStorage.setItem('zipMute',zipMute?'1':'0');}catch(_){}muteDraw();if(zipMute)try{speechSynthesis.cancel();}catch(_){}});
 setTimeout(muteDraw,0);
-function say(t){if(zipMute&&Date.now()-lastSpeakTap>1500)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'en-US';u.rate=.88;if(voice)u.voice=voice;speechSynthesis.speak(u);}catch(e){}}
+const zipBoot=Date.now();let zipActed=false;document.addEventListener('pointerdown',()=>{zipActed=true;},true);
+function say(t){if(!zipActed&&Date.now()-zipBoot<2000)return;/* hidden levels set themselves up on load: stay quiet */if(zipMute&&Date.now()-lastSpeakTap>1500)return;try{const S=speechSynthesis;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'en-US';u.rate=.88;if(voice)u.voice=voice;window.__zipU=u;S.speak(u);S.resume();}catch(e){}}
 
 /* ---------- global clicks: speak, RU, help, navigation ---------- */
 const STEPS=7,S={stars:0,done:{}};

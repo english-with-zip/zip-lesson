@@ -421,7 +421,8 @@ let lastSpeakTap=0;document.addEventListener('pointerdown',e=>{const b=e.target.
 function muteDraw(){const m=document.getElementById('muteBtn');if(m){m.textContent=zipMute?'🔇 Sound: off':'🔈 Sound: on';m.classList.toggle('muted',zipMute);}}
 document.addEventListener('click',e=>{if(!e.target.closest('#muteBtn'))return;zipMute=!zipMute;try{localStorage.setItem('zipMute',zipMute?'1':'0');}catch(_){}muteDraw();if(zipMute)try{speechSynthesis.cancel();}catch(_){}});
 setTimeout(muteDraw,0);
-function say(t){if(zipMute&&Date.now()-lastSpeakTap>1500)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'en-US';u.rate=.88;if(voice)u.voice=voice;speechSynthesis.speak(u);}catch(e){}}
+const zipBoot=Date.now();let zipActed=false;document.addEventListener('pointerdown',()=>{zipActed=true;},true);
+function say(t){if(!zipActed&&Date.now()-zipBoot<2000)return;/* hidden levels set themselves up on load: stay quiet */if(zipMute&&Date.now()-lastSpeakTap>1500)return;try{const S=speechSynthesis;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'en-US';u.rate=.88;if(voice)u.voice=voice;window.__zipU=u;S.speak(u);S.resume();}catch(e){}}
 
 /* ---------- helpers ---------- */
 const zipLine=t=>`<div class="line"><span class="who zipw">👽 Zip</span> ${t}</div>`;
@@ -465,10 +466,25 @@ const WORDS=[
  {l:2,w:'have a bath',e:'🛁',x:'Pip is having a bath.',ru:'принимать ванну'},
  {l:2,w:'read',e:'📖',x:'Mum is reading a book.',ru:'читать'},
  {l:2,w:'draw',e:'🖍️',x:'Pip is drawing.',ru:'рисовать'},
- {l:2,w:'sing',e:'🎤',x:"I'm singing!",ru:'петь'}];
+ {l:2,w:'sing',e:'🎤',x:"I'm singing!",ru:'петь'},
+ {l:3,w:'map',e:'🗺️',x:'Where is my map?',ru:'карта'},
+ {l:3,w:'river',e:'🏞️',x:"There's a river near my home.",ru:'река'},
+ {l:3,w:'rock',e:'🪨',x:'My hat is on the rock.',ru:'камень, скала'},
+ {l:3,w:'forest',e:'🌲',x:'The trees in the forest are big.',ru:'лес'},
+ {l:3,w:'flower',e:'🌷',x:"He's next to the flowers.",ru:'цветок'},
+ {l:3,w:'kite',e:'🪁',x:'My kite is above the house.',ru:'воздушный змей'},
+ {l:3,w:'go straight',e:'⬆️',x:'Go straight!',ru:'идти прямо'},
+ {l:3,w:'turn left',e:'↰',x:'Turn left!',ru:'повернуть налево'},
+ {l:3,w:'turn right',e:'↱',x:'Turn right!',ru:'повернуть направо'},
+ {l:3,w:'stop',e:'✋',x:'Stop!',ru:'стоп, остановиться'},
+ {l:3,w:'between',e:'🌳🐱🌳',x:'The cat is between the trees.',ru:'между'},
+ {l:3,w:'above',e:'🌙🏠',x:'The moon is above the house.',ru:'над'},
+ {l:3,w:'shell',e:'🐚',x:'I can see a shell on the beach.',ru:'ракушка'},
+ {l:3,w:'shoe',e:'👟',x:'Where is my shoe?',ru:'ботинок, туфля'}];
 const DECKS=[{k:'l1',n:'Lesson 1',t:"Zip goes to Earth school",c:'#8b7bff',f:w=>w.l===1},
   {k:'l2',n:'Lesson 2',t:"Zip's Space House",c:'#ff6fa5',f:w=>w.l===2},
-  {k:'all',n:'All words',t:'Lessons 1–2',c:'#2fbf62',f:()=>true}];
+  {k:'l3',n:'Lesson 3',t:'Zip is lost!',c:'#ffb020',f:w=>w.l===3},
+  {k:'all',n:'All words',t:'Lessons 1–3',c:'#2fbf62',f:()=>true}];
 const KN={get(){try{return JSON.parse(localStorage.getItem('susanna:known'))||{};}catch(e){return {};}},set(o){try{localStorage.setItem('susanna:known',JSON.stringify(o));}catch(e){}}};
 let deck=DECKS[0],queue=[],seen=0,total=0,cur=null;
 function renderDecks(){const kn=KN.get();
