@@ -522,6 +522,7 @@ select.voice{background:#eef1ff;border:0;border-radius:12px;padding:8px 10px;fon
         <div class="prog" id="fkProg"></div>
         <div class="cmds"><button class="btn green" data-fk="s">↰ Turn left!</button><button class="btn pink" data-fk="sh">Turn right! ↱</button></div>
         <div class="talk" id="fkTalk"></div>
+        <div class="center" style="margin-top:10px"><button class="btn green" id="fkNext" style="display:none">Next word ▶</button></div>
         <div class="result" id="fkRes"></div>
       </div>
       <div class="nav"><button class="btn ghost" data-go="brk">◀ Back</button><button class="btn green" data-go="l4">Level 4 ▶</button></div>
@@ -855,16 +856,17 @@ $('rbNext').onclick=()=>{rbi=(rbi+1)%rbOrder.length;if(rbi===0)rbOrder=shuffle(R
 const FK=[{w:'sea',k:'s',e:'🌊'},{w:'she',k:'sh',e:'👧'},{w:'Sue',k:'s',e:'👩'},{w:'shoe',k:'sh',e:'👟'},{w:'sell',k:'s',e:'🏷️'},{w:'shell',k:'sh',e:'🐚'}];
 let fki=0,fkOrder=[];
 function fkStart(){resetScore('l3');fki=0;fkOrder=shuffle(FK);$('fkRes').classList.remove('show');$('fkZip').innerHTML=zipSVG();fkShow();}
-function fkShow(){$('fkZip').classList.remove('goL','goR');document.querySelectorAll('.road').forEach(r=>r.classList.remove('hl'));
+function fkShow(){$('fkNext').style.display='none';$('fkZip').classList.remove('goL','goR');document.querySelectorAll('.road').forEach(r=>r.classList.remove('hl'));
   $('fkPlay').dataset.say=fkOrder[fki].w;$('fkTalk').innerHTML=zipLine('Listen! 🔊 Which way?');prog('fkProg',FK.length,fki,'l3');document.querySelectorAll('[data-fk]').forEach(b=>b.disabled=false);setTimeout(()=>say(fkOrder[fki].w),300);}
 // the Listen button works like every other 🔊 button (data-say), the same way that already plays for you
+$('fkNext').onclick=()=>{fki++;if(fki<fkOrder.length)fkShow();else{$('fkNext').style.display='none';prog('fkProg',FK.length,-1,'l3');showResult('l3','fkRes',fkStart);}};
 document.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{if(fki>=fkOrder.length)return;const it=fkOrder[fki];const ok=b.dataset.fk===it.k;
   const way=b.dataset.fk==='s'?'Turn left!':'Turn right!';const right=it.k==='s'?'Turn left!':'Turn right!';
   answer('l3',fki,`🔊 ${it.w}`,way,right,b);
   if(ok){document.querySelectorAll('[data-fk]').forEach(x=>x.disabled=true);$('fkZip').classList.add(it.k==='s'?'goL':'goR');document.querySelector('.road.'+(it.k==='s'?'left':'right')).classList.add('hl');
     const pair=FK.find(x=>x.w!==it.w&&x.k!==it.k&&Math.floor(FK.indexOf(x)/2)===Math.floor(FK.indexOf(it)/2));
     $('fkTalk').innerHTML=youLine(way)+zipLine(`<span class="ok">Yes!</span> ${it.e} <b>${it.w}</b> — [${it.k==='s'?'s':'ʃ'}]. Say it: <b>${pair.w} — ${it.w}</b>`);say(`Yes! ${it.w}. ${pair.w}, ${it.w}.`);
-    setTimeout(()=>{fki++;if(fki<fkOrder.length)fkShow();else{prog('fkProg',FK.length,-1,'l3');showResult('l3','fkRes',fkStart);}},2600);}
+    $('fkNext').style.display='';$('fkNext').textContent=fki+1<fkOrder.length?'Next word ▶':'Finish ▶';}
   else{b.disabled=true;shake(b);$('fkTalk').innerHTML=youLine(way)+zipLine('<span class="no">Hmm… listen again! 🔊</span>');say('Listen again! '+it.w);prog('fkProg',FK.length,fki,'l3');}});
 
 /* ---------- LEVEL 4: Stepping stones ---------- */
