@@ -419,6 +419,7 @@ select.voice{background:#eef1ff;border:0;border-radius:12px;padding:8px 10px;fon
         <div class="goal" id="dTask" style="margin:0">Make Star beautiful! Tap 🎀, 🌸 and ⭐. <button class="rub">RU</button><div class="ru">Укрась лошадку Star! Нажми на 🎀, 🌸 и ⭐.</div></div>
         <div class="dbtns" id="dBtns"><button class="dbtn" data-acc="bow">🎀</button><button class="dbtn" data-acc="flower">🌸</button><button class="dbtn" data-acc="star">⭐</button></div>
         <div class="zipbox" id="dHello" style="margin-top:0;display:none"><div class="bubble">This is my horse, Star! Today is the horse show. Help us, Agent Susanna! <button class="say" data-say="This is my horse, Star! Today is the horse show. Help us, Agent Susanna!">🔊</button></div></div>
+        <div class="talk" id="dSay" style="display:none"><div class="line"><span class="who you">🗣️ You</span> Say it: <span class="ok">What a beautiful horse!</span> <button class="say" data-say="What a beautiful horse!">🔊</button></div></div>
         <div class="nav" style="justify-content:flex-end"><button class="btn green" data-go="l1" id="startBtn" style="visibility:hidden">Let's go ▶</button></div>
       </div>
     </div>
@@ -449,6 +450,7 @@ select.voice{background:#eef1ff;border:0;border-radius:12px;padding:8px 10px;fon
         <div class="prog" id="pkProg"></div>
         <div class="pk" id="pk"></div>
         <div class="talk" id="pkTalk"></div>
+        <div class="center" style="margin-top:10px"><button class="btn green" id="pkNext" style="display:none">Next ▶</button></div>
         <div class="result" id="pkRes"></div>
         <div id="pkSay2" style="display:none">
           <div class="goal" style="margin-top:14px">Now tell Zip about the park. <button class="rub">RU</button><div class="ru">А теперь расскажи Зипу про парк.</div></div>
@@ -752,7 +754,7 @@ $('zipIn').innerHTML=zipSVG();
 $('dBtns').addEventListener('click',e=>{const b=e.target.closest('.dbtn');if(!b||b.disabled)return;b.disabled=true;
   document.querySelector('#starH .a-'+b.dataset.acc).classList.add('on');say({bow:'A bow!',flower:'A flower!',star:'A star!'}[b.dataset.acc]);
   if([...document.querySelectorAll('#dBtns .dbtn')].every(x=>x.disabled))setTimeout(()=>{$('starH').classList.add('happy');$('zipIn').classList.add('show');
-    $('dTask').style.display='none';$('dBtns').style.display='none';$('dHello').style.display='';$('startBtn').style.visibility='visible';
+    $('dTask').style.display='none';$('dBtns').style.display='none';$('dHello').style.display='';$('dSay').style.display='';$('startBtn').style.visibility='visible';
     say('This is my horse, Star! Today is the horse show. Help us, Agent Susanna!');confetti();},600);});
 
 /* ---------- LEVEL 1: Star's park ---------- */
@@ -772,17 +774,19 @@ const PK_SVG=`<svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">
 const PKL={hill:[88,120],tree:[345,48],bridge:[292,152],path:[110,270],rock:[64,172],flowers:[175,232]};
 const PKQ=[{o:'bridge',q:"Where's the bridge? Tap it."},{o:'hill',q:"Where's the hill? Tap it."},{o:'path',q:"Where's the path? Tap it."},
   {o:'rock',q:"Where's the rock? Tap it."},{o:'tree',q:"Where's the tree? Tap it."},{o:'flowers',q:"Where are the flowers? Tap them."}];
+const PKS={bridge:"There's a bridge!",hill:"There's a hill!",path:"There's a path!",rock:"There's a rock!",tree:"There's a tree!",flowers:"There are flowers!"};
 const PKN={bridge:"That's the bridge.",hill:"That's the hill.",path:"That's the path.",rock:"That's the rock.",tree:"That's the tree.",flowers:"These are the flowers."};
 let pki=0,pkOrder=[],pkBusy=false;
 function pkStart(){resetScore('l1');pki=0;pkBusy=false;pkOrder=shuffle(PKQ);$('pkRes').classList.remove('show');$('pkSay2').style.display='none';$('pk').innerHTML=PK_SVG;pkShow();}
-function pkShow(){const it=pkOrder[pki];$('pkClue').textContent=it.q;$('pkSay').dataset.say=it.q;$('pkTalk').innerHTML='';prog('pkProg',PKQ.length,pki,'l1');setTimeout(()=>say(it.q),250);}
+function pkShow(){const it=pkOrder[pki];$('pkNext').style.display='none';$('pkClue').textContent=it.q;$('pkSay').dataset.say=it.q;$('pkTalk').innerHTML='';prog('pkProg',PKQ.length,pki,'l1');setTimeout(()=>say(it.q),250);}
+$('pkNext').onclick=()=>{pkBusy=false;pki++;if(pki<pkOrder.length)pkShow();else{$('pkNext').style.display='none';prog('pkProg',PKQ.length,-1,'l1');showResult('l1','pkRes',pkStart);$('pkSay2').style.display='';}};
 $('pkSay').onclick=()=>say($('pkSay').dataset.say||'');
 $('pk').addEventListener('click',e=>{const g=e.target.closest('.hit');if(!g||pkBusy||pki>=pkOrder.length)return;const it=pkOrder[pki];const o=g.dataset.o;
   if(g.classList.contains('found'))return;
   const ok=answer('l1',pki,'🔊 '+it.q,'the '+o,'the '+it.o,g);
   if(ok){pkBusy=true;g.classList.add('found');const [x,y]=PKL[o];g.insertAdjacentHTML('beforeend',`<text class="lbl" x="${x}" y="${y}" text-anchor="middle">${o}</text>`);
-    $('pkTalk').innerHTML=zipLine(`<span class="ok">Yes!</span> ${PKN[o]}`);say('Yes! '+PKN[o]);
-    setTimeout(()=>{pkBusy=false;pki++;if(pki<pkOrder.length)pkShow();else{prog('pkProg',PKQ.length,-1,'l1');showResult('l1','pkRes',pkStart);$('pkSay2').style.display='';}},1900);}
+    $('pkTalk').innerHTML=zipLine(`<span class="ok">Yes!</span> ${PKN[o]}`)+youLine(`Say it: <span class="ok">${PKS[o]}</span> <button class="say" data-say="${esc(PKS[o])}">🔊</button>`);say('Yes! '+PKN[o]);
+    $('pkNext').style.display='';$('pkNext').textContent=pki+1<pkOrder.length?'Next ▶':'Finish ▶';}
   else{g.classList.remove('bad');void g.getBBox();g.classList.add('bad');$('pkTalk').innerHTML=zipLine(`<span class="no">No!</span> ${PKN[o]} 🔊 Listen again!`);say('No! '+PKN[o]);prog('pkProg',PKQ.length,pki,'l1');}});
 
 /* ---------- LEVEL 2: Walk! Don't walk! ---------- */
@@ -805,7 +809,7 @@ $('dnOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b|
   const ok=answer('l2',dni,`${it.o} ${it.cap}`,b.dataset.o,right,b);
   if(ok){b.classList.add('right');$('dnOpts').querySelectorAll('.opt').forEach(x=>x.disabled=true);$('dnCard').classList.add(it.an);
     if(!it.ok)$('dnCard').insertAdjacentHTML('beforeend','<span class="no">🚫</span>');
-    $('dnTalk').innerHTML=youLine(`<span class="ok">${right}</span>`)+zipLine(it.z);say(it.z);
+    $('dnTalk').innerHTML=zipLine(it.z)+youLine(`Say it to Star: <span class="ok">${right}</span>`);say(it.z);
     $('dnNext').style.display='';$('dnNext').textContent=dni+1<dnOrder.length?'Next ▶':'Finish ▶';}
   else{b.classList.add('wrong');b.disabled=true;shake(b);$('dnTalk').innerHTML=zipLine('<span class="no">Hmm… look at the picture again!</span>');say('Hmm... look at the picture again!');prog('dnProg',DN.length,dni,'l2');}});
 $('dnNext').onclick=()=>{dni++;if(dni<dnOrder.length)dnShow();else{$('dnNext').style.display='none';prog('dnProg',DN.length,-1,'l2');showResult('l2','dnRes',dnStart);$('showB').style.display='';scStart();}};
@@ -826,7 +830,7 @@ $('okBtn').onclick=()=>{$('okBtn').style.display='none';$('scTalk').innerHTML=yo
 $('scAgain').onclick=scStart;
 
 /* ---------- LEVEL 3: Star's cake ([ʤ] / [ʧ], words from the school lesson) ---------- */
-const CK=[{w:'jeep',k:'j',e:'🚙'},{w:'juice',k:'j',e:'🧃'},{w:'jump',k:'j',e:'🤸'},{w:'cheese',k:'ch',e:'🧀'},{w:'cherry',k:'ch',e:'🍒'},{w:'chicken',k:'ch',e:'🐔'}];
+const CK=[{w:'jeep',k:'j',e:'🚙',p:"I've got a jeep."},{w:'juice',k:'j',e:'🧃',p:'I like juice.'},{w:'jump',k:'j',e:'🤸',p:'I can jump.'},{w:'cheese',k:'ch',e:'🧀',p:'I like cheese.'},{w:'cherry',k:'ch',e:'🍒',p:"There's a cherry on the cake!"},{w:'chicken',k:'ch',e:'🐔',p:"I've got a chicken."}];
 const SWP=[[18,30],[70,24],[44,14],[28,48],[62,44],[46,34]];
 let cki=0,ckOrder=[],ckRead=false;
 function ckStart(){resetScore('l3');cki=0;ckOrder=shuffle(CK);$('ckRes').classList.remove('show');$('cake').innerHTML='<span class="cbase">🎂</span>';ckShow();}
@@ -842,7 +846,7 @@ document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{if(cki>=ckOrder
   answer('l3',cki,`🔊 ${it.w}`,snd(b.dataset.ck),snd(it.k),b);
   if(ok){document.querySelectorAll('[data-ck]').forEach(x=>x.disabled=true);$('ckWord').innerHTML=ckWordHTML(it);
     const [x,y]=SWP[$('cake').querySelectorAll('.sw').length%SWP.length];$('cake').insertAdjacentHTML('beforeend',`<span class="sw" style="left:${x}%;top:${y}%">🍬</span>`);
-    $('ckTalk').innerHTML=zipLine(`<span class="ok">Yes!</span> <b>${it.w}</b> — ${snd(it.k)}. Say it: <b>${it.w}</b>`);say(`Yes! ${it.w}.`);
+    $('ckTalk').innerHTML=zipLine(`<span class="ok">Yes!</span> <b>${it.w}</b> — ${snd(it.k)}`)+youLine(`Say it: <span class="ok">${it.p}</span> <button class="say" data-say="${esc(it.p)}">🔊</button>`);say(`Yes! ${it.w}. ${it.p}`);
     $('ckNext').style.display='';$('ckNext').textContent=cki+1<ckOrder.length?'Next word ▶':'Finish ▶';}
   else{b.disabled=true;shake(b);$('ckTalk').innerHTML=zipLine('<span class="no">Hmm… listen again! 🔊</span> <button class="btn small blue" data-help="hSnd">💡</button>');say('Listen again! '+it.w);prog('ckProg',CK.length,cki,'l3');}});
 

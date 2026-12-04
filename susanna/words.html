@@ -335,7 +335,7 @@ select.voice{background:#eef1ff;border:0;border-radius:12px;padding:8px 10px;fon
     <div class="card">
       <span class="level-tag" id="cTag">LESSON 1</span>
       <h2 class="title">Flash cards</h2>
-      <div class="goal">Look and say the word. Then tap the card. <button class="rub">RU</button><div class="ru">Посмотри на картинку и назови слово. Потом нажми на карточку и проверь себя.</div></div>
+      <div class="goal">Look and say it in English. Then tap the card. <button class="rub">RU</button><div class="ru">Посмотри на картинку и скажи по-английски. Потом нажми на карточку и проверь себя.</div></div>
       <div class="game"><div class="gtag">🎮 CARDS <span class="gstars" id="cCount">1 / 13</span></div>
         <div class="flip" id="flip">
           <div class="face front"><div class="pic" id="fPic"></div><div class="hint">❓ Tap me!</div></div>
@@ -481,19 +481,12 @@ const WORDS=[
  {l:3,w:'above',e:'🌙🏠',x:'The moon is above the house.',ru:'над'},
  {l:3,w:'shell',e:'🐚',x:'I can see a shell on the beach.',ru:'ракушка'},
  {l:3,w:'shoe',e:'👟',x:'Where is my shoe?',ru:'ботинок, туфля'},
- {l:4,w:'horse',e:'🐎',x:'Star is a beautiful horse.',ru:'лошадь'},
- {l:4,w:'bridge',e:'🌉',x:'Walk on the bridge!',ru:'мост'},
- {l:4,w:'hill',e:'⛰️',x:"There's a big hill near the park.",ru:'холм'},
- {l:4,w:'path',e:'👣',x:'Walk on the path.',ru:'тропинка, дорожка'},
- {l:4,w:'up',e:'⬆️',x:'Run up the hill!',ru:'вверх'},
- {l:4,w:'down',e:'⬇️',x:'Walk down!',ru:'вниз'},
- {l:4,w:'walk',e:'🚶',x:"Don't walk on the flowers!",ru:'идти шагом'},
- {l:4,w:'run',e:'🏃',x:"Don't run!",ru:'бежать'},
- {l:4,w:'jump',e:'🤸',x:'Jump! The rock is small.',ru:'прыгать'},
- {l:4,w:'dance',e:'💃',x:'Dance, Star!',ru:'танцевать'},
- {l:4,w:'cheese',e:'🧀',x:'I like cheese.',ru:'сыр'},
- {l:4,w:'cherry',e:'🍒',x:'A cherry on the cake!',ru:'вишня, черешня'},
- {l:4,w:'Are you okay?',e:'🙂',x:"Are you okay? — Yes, I'm okay!",ru:'Ты в порядке?'}];
+ {l:4,w:'What a beautiful horse!',e:'🐎',x:'Thank you! Her name is Star.',ru:'Какая красивая лошадь!'},
+ {l:4,w:"Walk! Don't walk!",e:'🚶🚫',x:"Walk on the bridge! Don't walk in the water!",ru:'Иди! Не иди!'},
+ {l:4,w:'Are you okay?',e:'🙂',x:"Yes, I'm okay! Thank you!",ru:'Ты в порядке?'},
+ {l:4,w:"Where's the cat?",e:'🐱',x:"It's under the bridge.",ru:'Где кошка?'},
+ {l:4,w:'Is it in the box?',e:'📦',x:"No, it isn't. / Yes, it is!",ru:'Она в коробке?'},
+ {l:4,w:"There's a bridge.",e:'🌉',x:'There are three flowers.',ru:'Там есть мост.'}];
 const DECKS=[{k:'l1',n:'Lesson 1',t:"Zip goes to Earth school",c:'#8b7bff',f:w=>w.l===1},
   {k:'l2',n:'Lesson 2',t:"Zip's Space House",c:'#ff6fa5',f:w=>w.l===2},
   {k:'l3',n:'Lesson 3',t:'Zip is lost!',c:'#ffb020',f:w=>w.l===3},
