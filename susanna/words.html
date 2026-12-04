@@ -480,11 +480,25 @@ const WORDS=[
  {l:3,w:'between',e:'🌳🐱🌳',x:'The cat is between the trees.',ru:'между'},
  {l:3,w:'above',e:'🌙🏠',x:'The moon is above the house.',ru:'над'},
  {l:3,w:'shell',e:'🐚',x:'I can see a shell on the beach.',ru:'ракушка'},
- {l:3,w:'shoe',e:'👟',x:'Where is my shoe?',ru:'ботинок, туфля'}];
+ {l:3,w:'shoe',e:'👟',x:'Where is my shoe?',ru:'ботинок, туфля'},
+ {l:4,w:'horse',e:'🐎',x:'Star is a beautiful horse.',ru:'лошадь'},
+ {l:4,w:'bridge',e:'🌉',x:'Walk on the bridge!',ru:'мост'},
+ {l:4,w:'hill',e:'⛰️',x:"There's a big hill near the park.",ru:'холм'},
+ {l:4,w:'path',e:'👣',x:'Walk on the path.',ru:'тропинка, дорожка'},
+ {l:4,w:'up',e:'⬆️',x:'Run up the hill!',ru:'вверх'},
+ {l:4,w:'down',e:'⬇️',x:'Walk down!',ru:'вниз'},
+ {l:4,w:'walk',e:'🚶',x:"Don't walk on the flowers!",ru:'идти шагом'},
+ {l:4,w:'run',e:'🏃',x:"Don't run!",ru:'бежать'},
+ {l:4,w:'jump',e:'🤸',x:'Jump! The rock is small.',ru:'прыгать'},
+ {l:4,w:'dance',e:'💃',x:'Dance, Star!',ru:'танцевать'},
+ {l:4,w:'cheese',e:'🧀',x:'I like cheese.',ru:'сыр'},
+ {l:4,w:'cherry',e:'🍒',x:'A cherry on the cake!',ru:'вишня, черешня'},
+ {l:4,w:'Are you okay?',e:'🙂',x:"Are you okay? — Yes, I'm okay!",ru:'Ты в порядке?'}];
 const DECKS=[{k:'l1',n:'Lesson 1',t:"Zip goes to Earth school",c:'#8b7bff',f:w=>w.l===1},
   {k:'l2',n:'Lesson 2',t:"Zip's Space House",c:'#ff6fa5',f:w=>w.l===2},
   {k:'l3',n:'Lesson 3',t:'Zip is lost!',c:'#ffb020',f:w=>w.l===3},
-  {k:'all',n:'All words',t:'Lessons 1–3',c:'#2fbf62',f:()=>true}];
+  {k:'l4',n:'Lesson 4',t:"Zip's horse show",c:'#e0558f',f:w=>w.l===4},
+  {k:'all',n:'All words',t:'Lessons 1–4',c:'#2fbf62',f:()=>true}];
 const KN={get(){try{return JSON.parse(localStorage.getItem('susanna:known'))||{};}catch(e){return {};}},set(o){try{localStorage.setItem('susanna:known',JSON.stringify(o));}catch(e){}}};
 let deck=DECKS[0],queue=[],seen=0,total=0,cur=null;
 function renderDecks(){const kn=KN.get();
