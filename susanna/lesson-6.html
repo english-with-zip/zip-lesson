@@ -494,6 +494,15 @@ body.role-k .tv{display:none!important}
 .askchip.done{background:#e7ffe9;border-color:#7fdc8a}
 .askchip .pk{display:inline-block;background:#fff6d9;border:2px dashed #f2c94c;border-radius:10px;padding:0 6px;cursor:pointer}
 .askchip .pk.open{border-style:solid}.askchip .pk i{font-style:normal;color:#7a5a00}
+.sbstage{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;background:#fff4f8;border:3px dashed #ff9cc6;border-radius:20px;padding:14px;margin:8px auto;max-width:460px}
+.sbstage.fixed{background:#ecffef;border-color:#7fdc8a;border-style:solid}
+.sbroom{font-size:64px;line-height:1;text-align:center}.sbroom small{display:block;font:800 16px "Nunito",sans-serif;color:#555}
+.sbdog{font-size:60px;line-height:1}.sbq,.sbok{position:absolute;top:6px;right:10px;font-size:30px}
+.ttpair{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0}
+.ttc{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:4px solid #e4e6ff;border-radius:20px;padding:12px 18px;cursor:pointer;min-width:120px}
+.ttc span{font-size:64px;line-height:1}.ttc b{font:800 18px "Baloo 2",sans-serif;color:#2b2b45}
+.ttc.on{border-color:#2fbf62;background:#ecffef;transform:scale(1.05)}
+.ttor{font:800 20px "Baloo 2",sans-serif;color:#8b7bff}
 </style>
 </head>
 <body>
@@ -701,22 +710,27 @@ body.role-k .tv{display:none!important}
       <span class="level-tag" style="background:#ff9a2e">EXTRA</span>
       <h2 class="title">More talking games</h2>
       <div class="note">If you have time: 3–5 minutes for a game. <button class="rub">RU</button><div class="ru">Если осталось время. Каждая игра — 3–5 минут, говорит ученик.</div></div>
-      <div class="xtabs"><button class="xtab on" data-x="0"><span class="zipmini" style="display:inline-block;width:1em;vertical-align:middle"></span> Zip says</button><button class="xtab" data-x="1">🎭 Guess</button><button class="xtab" data-x="2">⚡ Quick</button></div>
+      <div class="xtabs"><button class="xtab on" data-x="0">🤪 Silly Bingo</button><button class="xtab" data-x="1">🤔 This or that</button><button class="xtab" data-x="2">⚡ Quick</button></div>
 
       <div class="xp on" data-x="0">
-        <h3 class="xh">Zip says…</h3>
-        <div class="goal">You are Zip! Tell your teacher what to do. Say "Zip says"! <button class="rub">RU</button><div class="ru">Ты — Зип! Командуй учителю. Если в команде есть «Zip says…», учитель делает. Если нет — учитель стоит. Ошибся учитель — очко тебе!</div></div>
-        <div class="frames"><div class="frame">🗣️ Zip says: jump! 🤸</div><div class="frame">🗣️ Zip says: dance! 💃</div><div class="frame">🗣️ Zip says: sit down! 🪑</div><div class="frame">🗣️ Zip says: stand up! 🧍</div><div class="frame">🗣️ Zip says: turn left! ⬅️</div><div class="frame">🗣️ Zip says: turn right! ➡️</div><div class="frame">🗣️ Stop! ✋</div></div>
-        <div class="center"><span class="tk" id="bsN">🏆 0</span> <button class="btn small" id="bsPlus">🏆 +1</button></div>
+        <h3 class="xh">Silly Bingo! 🤪</h3>
+        <div class="goal">Look! Silly Bingo! What's wrong? Say it! <button class="rub">RU</button><div class="ru">Бинго всё перепутал! Скажи, что он делает и где, а потом исправь: «No! He's sleeping in the bedroom!» Учитель нажимает ✅, если ты всё сказал(а).</div></div>
+        <div class="prog" id="sbProg"></div>
+        <div class="sbstage" id="sbStage"></div>
+        <div class="frames" id="sbFrames"></div>
+        <div class="center" style="margin-top:6px"><button class="btn small ghost" data-help="sbHelp">💡 Help</button> <button class="btn green" id="sbYes">✅ Yes!</button> <button class="btn" id="sbNext" style="display:none">Next ▶</button></div>
+        <div class="help" id="sbHelp"><div id="sbHelpTxt"></div></div>
+        <div class="center"><span class="tk" id="sbN">⭐ 0</span></div>
       </div>
 
       <div class="xp" data-x="1">
-        <h3 class="xh">What am I doing?</h3>
-        <div class="goal">Your teacher shows it. Ask: Are you swimming? <button class="rub">RU</button><div class="ru">Учитель показывает действие без слов. Угадай и спроси: «Are you swimming?» Потом показываешь ты!</div></div>
-        <div class="gtgrid" id="cgGrid"></div>
-        <div class="frames"><div class="frame">🗣️ Are you …ing?</div><div class="frame">🗣️ Yes, I am! / No, I'm not.</div></div>
-        <div class="center"><button class="btn small ghost" data-help="cgHelp">💡 Help</button></div>
-        <div class="help" id="cgHelp"><div class="rrow">Are you swimming? — Ты плаваешь?</div><div class="rrow">Yes, I am! — Да!</div><div class="rrow">No, I'm not. — Нет.</div></div>
+        <h3 class="xh">This or that? 🤔</h3>
+        <div class="goal">What do you like? Choose and say it! Then ask your teacher. <button class="rub">RU</button><div class="ru">Выбери, что тебе больше нравится, и скажи: «I like cats.» Потом спроси учителя: «Do you like cats?»</div></div>
+        <div class="prog" id="ttProg"></div>
+        <div class="ttpair" id="ttPair"></div>
+        <div class="frames" id="ttFrames"></div>
+        <div class="center" style="margin-top:6px"><button class="btn small ghost" data-help="ttHelp">💡 Help</button> <button class="btn" id="ttNext">Next ▶</button></div>
+        <div class="help" id="ttHelp"><div id="ttHelpTxt"></div></div>
       </div>
 
       <div class="xp" data-x="2">
@@ -977,8 +991,32 @@ $('danceBtn').onclick=()=>{const f=$('finRob');f.classList.remove('dance');void 
 /* ---------- EXTRA ---------- */
 document.querySelectorAll('.xtabs .xtab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.xtabs .xtab').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.xp').forEach(p=>p.classList.toggle('on',p.dataset.x===b.dataset.x));});
-let bsN=0;$('bsPlus').onclick=()=>{bsN++;$('bsN').textContent='🏆 '+bsN;starFly($('bsPlus'));};
-$('cgGrid').innerHTML=[['🏊','swimming'],['💃','dancing'],['😴','sleeping'],['🍳','cooking'],['📖','reading'],['⚽','playing football'],['🚴','riding a bike'],['🏃','running']].map(([e,w])=>`<div class="gtc"><span class="ge">${e}</span><span class="gn">${w}</span></div>`).join('');
+const SB=[{a:'sleeping',p:'💤',w:'bathroom',r:'bedroom',ru:'спит'},{a:'eating',p:'🥣',w:'bedroom',r:'kitchen',ru:'ест'},
+ {a:'having a shower',p:'🚿',w:'kitchen',r:'bathroom',ru:'принимает душ'},{a:'playing with a ball',p:'⚽',w:'bathroom',r:'garden',ru:'играет с мячом'},
+ {a:'watching TV',p:'📺',w:'garden',r:'living room',ru:'смотрит телевизор'},{a:'making a cake',p:'🎂',w:'bedroom',r:'kitchen',ru:'делает торт'}];
+let sbi=0,sbN=0;
+function sbShow(fix){const it=SB[sbi],room=fix?it.r:it.w;
+ $('sbStage').className='sbstage'+(fix?' fixed':'');
+ $('sbStage').innerHTML=`<div class="sbroom">${RE[room]}<small>${room}</small></div><div class="sbdog">🐶${it.p}</div>${fix?'<div class="sbok">✅</div>':'<div class="sbq">🤪</div>'}`;
+ $('sbFrames').innerHTML=fix?`<div class="frame">🗣️ No! He's ${it.a} in the ${it.r}!</div>`:`<div class="frame">🗣️ He's ${it.p} in the ${RE[it.w]}!</div><div class="frame">🗣️ No! He's ${it.p} in the …?</div>`;
+ $('sbHelpTxt').innerHTML=`<div class="rrow">He's ${it.a} in the ${it.w}! — Он ${it.ru} ${ROOMS.find(x=>x.k===it.w).ru}!</div><div class="rrow">No! He's ${it.a} in the ${it.r}! — Нет! Он ${it.ru} ${ROOMS.find(x=>x.k===it.r).ru}!</div>`;$('sbHelp').classList.remove('show');
+ $('sbYes').style.display=fix?'none':'';$('sbNext').style.display=fix?'':'none';$('sbProg').innerHTML=SB.map((_,i)=>`<span class="pd${i<sbi||(i===sbi&&fix)?' good':''}${i===sbi?' cur':''}"></span>`).join('');}
+$('sbYes').onclick=()=>{sbN++;$('sbN').textContent='⭐ '+sbN;starFly($('sbYes'));say(`No! He's ${SB[sbi].a} in the ${SB[sbi].r}!`);sbShow(true);};
+$('sbNext').onclick=()=>{sbi=(sbi+1)%SB.length;if(sbi===0){sbN=0;$('sbN').textContent='⭐ 0';}sbShow(false);};
+sbShow(false);
+const TT=[[['🐶','dogs','собак'],['🐱','cats','кошек']],[['🍕','pizza','пиццу'],['🍦','ice cream','мороженое']],[['❄️','winter','зиму'],['☀️','summer','лето']],
+ [['⚽','football','футбол'],['📺','TV','телевизор']],[['🍎','apples','яблоки'],['🍌','bananas','бананы']],[['🏊','swimming','плавать'],['🚲','riding a bike','кататься на велосипеде']],
+ [['🎄','New Year','Новый год'],['🎂','birthdays','дни рождения']],[['🎨','drawing','рисовать'],['🎵','singing','петь']]];
+let tti=0;
+function ttShow(pick){const p=TT[tti];
+ $('ttPair').innerHTML=p.map((x,n)=>`<button class="ttc${pick===n?' on':''}" data-n="${n}"><span>${x[0]}</span><b>${x[1]}</b></button>`).join('<div class="ttor">or</div>');
+ const w=pick==null?'…':p[pick][1];
+ $('ttFrames').innerHTML=`<div class="frame">🗣️ I like ${pick==null?'…':`${p[pick][0]} ${w}`}.</div><div class="frame">🗣️ Do you like ${pick==null?'…':`${p[pick][0]} ${w}`}?</div><div class="frame">🗣️ Yes, I do! / No, I don't.</div>`;
+ $('ttHelpTxt').innerHTML=p.map(x=>`<div class="rrow">I like ${x[1]}. — Я люблю ${x[2]}. · Do you like ${x[1]}? — Ты любишь ${x[2]}?</div>`).join('');$('ttHelp').classList.remove('show');
+ $('ttProg').innerHTML=TT.map((_,i)=>`<span class="pd${i<tti?' good':''}${i===tti?' cur':''}"></span>`).join('');}
+$('ttPair').onclick=e=>{const b=e.target.closest('.ttc');if(!b)return;const n=+b.dataset.n;say('I like '+TT[tti][n][1]+'!');ttShow(n);};
+$('ttNext').onclick=()=>{tti=(tti+1)%TT.length;ttShow(null);};
+ttShow(null);
 const QQ=[['🐶','Have you got a dog?',"Yes, I have. / No, I haven't."],['🌳','Can you climb a tree?',"Yes, I can. / No, I can't."],['🌉','Is there a bridge near your home?',"Yes, there is. / No, there isn't."],
   ['💃','Do you like dancing?',"Yes, I do. / No, I don't."],['🏊','Can you swim?',"Yes, I can. / No, I can't."],['🌻',"What's your favourite flower?",'My favourite flower is …'],
   ['🛏️','Where do you sleep?','I sleep in my bedroom.'],['🐱','Do you like cats?',"Yes, I do. / No, I don't."],['🍳','Can you cook?',"Yes, I can. / No, I can't."]];
