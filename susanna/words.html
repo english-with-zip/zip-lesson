@@ -492,13 +492,20 @@ const WORDS=[
  {l:5,w:'Is there a cake?',e:'🍰',x:"Yes, there is. / No, there isn't.",ru:'Там есть торт?'},
  {l:5,w:'The duck is under the bridge.',e:'🦆',x:"Where's the duck?",ru:'Утка под мостом.'},
  {l:5,w:'Whose hat is it?',e:'👒',x:"It's Sally's hat.",ru:'Чья это шляпа?'},
- {l:5,w:'Here you are!',e:'🎁',x:'Thank you!',ru:'Вот, держи!'}];
+ {l:5,w:'Here you are!',e:'🎁',x:'Thank you!',ru:'Вот, держи!'},
+ {l:6,w:'What a beautiful dog!',e:'🐶',x:'Thank you! His name is Bingo.',ru:'Какая красивая собака!'},
+ {l:6,w:"Where's Bingo?",e:'🔍',x:"He's in the kitchen.",ru:'Где Бинго?'},
+ {l:6,w:'Go straight on!',e:'⬆️',x:'Turn left! Turn right!',ru:'Иди прямо!'},
+ {l:6,w:"What's he doing?",e:'💤',x:"He's sleeping in the bedroom.",ru:'Что он делает?'},
+ {l:6,w:'Be careful!',e:'⚠️',x:'OK! Thank you!',ru:'Осторожно!'},
+ {l:6,w:'Good dog!',e:'⭐',x:'Well done, Bingo!',ru:'Хороший пёс!'}];
 const DECKS=[{k:'l1',n:'Lesson 1',t:"Zip goes to Earth school",c:'#8b7bff',f:w=>w.l===1},
   {k:'l2',n:'Lesson 2',t:"Zip's Space House",c:'#ff6fa5',f:w=>w.l===2},
   {k:'l3',n:'Lesson 3',t:'Zip is lost!',c:'#ffb020',f:w=>w.l===3},
   {k:'l4',n:'Lesson 4',t:"Zip's horse show",c:'#e0558f',f:w=>w.l===4},
   {k:'l5',n:'Lesson 5',t:"Zip's picnic",c:'#2fbf62',f:w=>w.l===5},
-  {k:'all',n:'All cards',t:'Lessons 1–5',c:'#5ec8ff',f:()=>true}];
+  {k:'l6',n:'Lesson 6',t:"Zip's puppy",c:'#8b7bff',f:w=>w.l===6},
+  {k:'all',n:'All cards',t:'Lessons 1–6',c:'#5ec8ff',f:()=>true}];
 const KN={get(){try{return JSON.parse(localStorage.getItem('susanna:known'))||{};}catch(e){return {};}},set(o){try{localStorage.setItem('susanna:known',JSON.stringify(o));}catch(e){}}};
 let deck=DECKS[0],queue=[],seen=0,total=0,cur=null;
 function renderDecks(){const kn=KN.get();
