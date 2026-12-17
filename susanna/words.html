@@ -500,14 +500,23 @@ const WORDS=[
  {l:6,w:'Can I play with your dog?',e:'🐕',x:"Yes, you can! / Sorry, you can't.",ru:'Можно поиграть с твоей собакой?'},
  {l:6,w:'Can you help me, please?',e:'🙋',x:'Yes, of course!',ru:'Помоги мне, пожалуйста.'},
  {l:6,w:'Is it cold outside?',e:'🥶',x:"Yes, it is! Wear your hat!",ru:'На улице холодно?'},
- {l:6,w:"Let's go to the park!",e:'🏞️',x:"Good idea! / Sorry, I can't.",ru:'Пойдём в парк!'}];
+ {l:6,w:"Let's go to the park!",e:'🏞️',x:"Good idea! / Sorry, I can't.",ru:'Пойдём в парк!'},
+ {l:7,w:'This is for you!',e:'🎁',x:'Oh, thank you! I love it!',ru:'Это тебе!'},
+ {l:7,w:'What a nice present!',e:'😍',x:"I'm happy you like it!",ru:'Какой классный подарок!'},
+ {l:7,w:'When is the party?',e:'🎉',x:"On Saturday at five o'clock.",ru:'Когда праздник?'},
+ {l:7,w:'Please come!',e:'📩',x:'Yes, I can come! / Sorry, I can\'t.',ru:'Пожалуйста, приходи!'},
+ {l:7,w:'Can I bring my game?',e:'🎮',x:'Yes, of course!',ru:'Можно я принесу свою игру?'},
+ {l:7,w:'See you on Saturday!',e:'👋',x:'See you!',ru:'Увидимся в субботу!'},
+ {l:7,w:"It's cold. Take your scarf!",e:'🧣',x:'OK, thank you!',ru:'Холодно. Возьми шарф!'},
+ {l:7,w:'Happy New Year!',e:'🎆',x:'Happy New Year to you too!',ru:'С Новым годом!'}];
 const DECKS=[{k:'l1',n:'Lesson 1',t:"Zip goes to Earth school",c:'#8b7bff',f:w=>w.l===1},
   {k:'l2',n:'Lesson 2',t:"Zip's Space House",c:'#ff6fa5',f:w=>w.l===2},
   {k:'l3',n:'Lesson 3',t:'Zip is lost!',c:'#ffb020',f:w=>w.l===3},
   {k:'l4',n:'Lesson 4',t:"Zip's horse show",c:'#e0558f',f:w=>w.l===4},
   {k:'l5',n:'Lesson 5',t:"Zip's picnic",c:'#2fbf62',f:w=>w.l===5},
   {k:'l6',n:'Lesson 6',t:"Zip's puppy",c:'#8b7bff',f:w=>w.l===6},
-  {k:'all',n:'All cards',t:'Lessons 1–6',c:'#5ec8ff',f:()=>true}];
+  {k:'l7',n:'Lesson 7',t:"Zip's New Year party",c:'#e0558f',f:w=>w.l===7},
+  {k:'all',n:'All cards',t:'Lessons 1–7',c:'#5ec8ff',f:()=>true}];
 const KN={get(){try{return JSON.parse(localStorage.getItem('susanna:known'))||{};}catch(e){return {};}},set(o){try{localStorage.setItem('susanna:known',JSON.stringify(o));}catch(e){}}};
 let deck=DECKS[0],queue=[],seen=0,total=0,cur=null;
 function renderDecks(){const kn=KN.get();

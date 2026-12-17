@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zip's New Year party</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful space mission, same as the trial lesson
+   IDEA: Zip's space house — a planet map of levels, each level a short game
+   PICTURE: Zip himself and his house; big tappable cards
+   COLOUR and TYPE: course colours — night blue sky, Zip green, sun yellow, pink, violet; Baloo 2 + Nunito
+   LAYOUT: one level per screen, white card on the starry sky; phone first, wider on laptop */
+:root{--bg1:#1b1f4b;--bg2:#2b2f78;--card:#fff;--ink:#1f2340;--muted:#6b7090;--zip:#5fd38d;--zipdark:#2fa866;--sun:#ffc93c;--pink:#ff6fa5;--sky:#5ec8ff;--violet:#8b7bff;--ok:#1f9d63;--bad:#e0455b;--radius:22px;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font-family:"Nunito",system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 80% -10%,#3b3fa0 0%,transparent 60%),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:var(--ink);touch-action:manipulation;-webkit-appearance:none;appearance:none}
+#stars-bg{position:fixed;inset:0;pointer-events:none;z-index:0;width:100%;height:100%}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:12px 14px 80px}
+h1,h2,h3{font-family:"Baloo 2","Nunito",sans-serif;margin:0}
+/* top bar */
+.topbar{display:flex;align-items:center;gap:8px;color:#fff;margin-bottom:12px;flex-wrap:wrap}
+.brand{font:800 21px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px}
+.dots{flex:1 0 auto}
+.brand .bz{width:34px;display:inline-block}
+.tb{background:rgba(255,255,255,.14);color:#fff;border:0;padding:8px 12px;border-radius:999px;font:800 14px "Nunito",sans-serif;cursor:pointer;min-height:40px}
+.tb.on{background:var(--sun);color:var(--ink)}
+select.tb{max-width:190px}select.tb option{color:#1f2340}
+.starcount{background:rgba(255,255,255,.14);padding:7px 14px;border-radius:999px;font-weight:800;font-size:17px;white-space:nowrap}
+/* screens */
+.screen{display:none;animation:pop .4s ease}.screen.active{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.level-tag{display:inline-block;background:var(--violet);color:#fff;font:800 14px "Baloo 2",sans-serif;padding:4px 14px;border-radius:999px;margin-bottom:6px;letter-spacing:.5px}
+.title{font-size:32px;line-height:1.1;margin-bottom:6px}
+.ru{color:var(--muted);font-size:15px;font-weight:700;margin-top:4px;display:none}
+.goal.open .ru,.help.open .ru,.wordcard.open .ru,.result.open .ru,body.ru-all .ru{display:block}
+.rub{border:0;background:#fff;border-radius:999px;font:800 13px "Nunito",sans-serif;padding:3px 10px;margin-left:6px;cursor:pointer;box-shadow:0 2px 0 #e0c266;vertical-align:middle;min-height:28px;color:var(--ink)}
+.help .rub,.wordcard .rub{box-shadow:0 2px 0 #9ed5f1}
+.goal ol{margin:2px 0 0;padding-left:22px}.goal li{margin:2px 0}
+.dots{display:flex;gap:6px;justify-content:center}
+.dot{flex:none;width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.25);border:0;padding:0;cursor:pointer}
+.dot.on{background:var(--sun);transform:scale(1.25)}.dot.done{background:var(--zip)}
+/* task box (as in the trial lesson) */
+.goal{background:#fff6d9;border:3px solid #ffe08a;border-radius:16px;padding:10px 14px 10px 50px;margin:6px 0 12px;font-size:18px;font-weight:800;line-height:1.35;position:relative;color:var(--ink)}
+.goal::before{content:"🎯";position:absolute;left:13px;top:9px;font-size:24px}
+.goal .ru{color:#6b5a1e;font-size:15px}
+/* Zip */
+.zipbox{display:flex;gap:12px;align-items:flex-end;margin:8px 0 12px}
+.zipbox .zip{width:96px;flex:0 0 auto}
+.bubble{position:relative;background:#f1f6ff;border:3px solid #dbe6ff;border-radius:20px;padding:12px 14px;font-size:19px;font-weight:800;flex:1;color:var(--ink)}
+.bubble:before{content:"";position:absolute;left:-14px;bottom:18px;border:10px solid transparent;border-right-color:#dbe6ff}
+.say{border:0;background:var(--sky);color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer;box-shadow:0 3px 0 #2c9bd6;vertical-align:middle;flex:none}
+.say:active{transform:translateY(2px);box-shadow:none}
+/* buttons */
+.btn{border:0;cursor:pointer;font:800 19px "Baloo 2",sans-serif;padding:11px 22px;border-radius:16px;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #d9a21a;min-height:50px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a21a}
+.btn.green{background:var(--zip);box-shadow:0 5px 0 var(--zipdark);color:#fff}
+.btn.pink{background:var(--pink);box-shadow:0 5px 0 #d94784;color:#fff}
+.btn.ghost{background:#eef1ff;box-shadow:0 5px 0 #c9cff0}
+.btn.blue{background:#dff4ff;box-shadow:0 5px 0 #9ed5f1}
+.btn.small{font-size:16px;padding:7px 14px;min-height:44px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+/* talk lines (exercise / feedback) */
+.talk:empty{display:none}
+.talk{color:var(--ink);background:#effcf6;border:3px solid #bfeed3;border-radius:18px;padding:10px 14px;margin-top:12px;display:grid;gap:6px;min-height:56px}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 20px "Baloo 2",sans-serif}
+.who{font:800 13px "Nunito",sans-serif;border-radius:999px;padding:3px 10px;flex:none}
+.who.zipw{background:#dcfbe9;color:#17734a}.who.you{background:#ffe1ec;color:#a3285a}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+/* rule box */
+.help{display:none;background:#eef7ff;border:3px solid #cfe6ff;border-radius:18px;padding:12px 14px;margin:6px 0 12px;color:var(--ink)}
+.help.show{display:block}
+.rrow{font:800 19px "Baloo 2",sans-serif;margin:5px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rt{font:800 20px "Baloo 2",sans-serif;margin:0 0 6px;color:#24507a;padding-right:56px}
+.rts{font:700 15px "Nunito",sans-serif;color:var(--muted);margin:-4px 0 8px;padding-right:56px}
+.help .rrow{background:#fff;border-radius:12px;padding:6px 10px}
+.rcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px;clear:both}
+.rc{background:#fff;border-radius:14px;padding:8px;text-align:center}
+.rh{font:800 26px "Baloo 2",sans-serif;color:#5b47e0;line-height:1}
+.ra{display:flex;justify-content:center;align-items:flex-end;gap:2px;min-height:48px}
+.ra span[data-av]{display:inline-block}
+.rn{font:800 14px "Nunito",sans-serif;color:var(--muted)}
+.rex{display:grid;gap:6px}
+.rx{background:#fff;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:800 19px "Baloo 2",sans-serif}
+.rx small{font:700 15px "Nunito",sans-serif;color:var(--muted)}
+.rx .ans{background:#effcf6;border-radius:10px;padding:0 8px}
+.pill{background:#fff;border:3px solid #cfe6ff;border-radius:12px;padding:0 10px}
+.ipa{font-family:"Nunito",sans-serif;font-weight:800;background:#fff;border:2px solid #cfd5f5;border-radius:8px;padding:0 6px;white-space:nowrap}
+.x{color:var(--bad);text-decoration:line-through}
+/* progress in a level */
+.prog{display:flex;gap:6px;justify-content:center;margin:4px 0 10px;flex-wrap:wrap}
+.pd{width:14px;height:14px;border-radius:50%;background:#e3e7fb}
+.pd.cur{background:var(--sun);transform:scale(1.25)}.pd.good{background:var(--zip)}.pd.bad{background:#ffb3bf}
+.lvstars{font:800 16px "Nunito",sans-serif;color:var(--muted);text-align:center}
+/* option buttons */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.opt{border:3px solid #e3e7fb;background:#fff;border-radius:16px;padding:10px 12px;font:800 20px "Baloo 2",sans-serif;cursor:pointer;min-height:58px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.opt.right{background:#dcfbe9;border-color:var(--ok)}
+.opt.wrong{background:#ffe3e7;border-color:#f3a9b5}
+.opt:disabled{cursor:default}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+/* map */
+.map{position:relative;width:min(100%,620px);aspect-ratio:1;margin:10px auto}
+.map .orb{position:absolute;inset:13%;border:3px dashed #d9d2ff;border-radius:50%}
+.map .sun{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;text-align:center;font:800 15px "Baloo 2",sans-serif;color:var(--muted)}
+.map .planet{position:absolute;transform:translate(-50%,-50%);width:24%}
+.planet{border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;font:800 16px "Baloo 2",sans-serif;color:var(--ink);text-align:center}
+.planet .ball{position:relative;width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:inset -14px -14px 0 rgba(0,0,0,.14),inset 8px 8px 0 rgba(255,255,255,.25),0 8px 18px rgba(0,0,0,.18);transition:transform .15s}
+.planet:hover .ball,.planet:active .ball{transform:scale(1.06)}
+.planet .ball::after{content:"";position:absolute;left:-14px;right:-14px;top:50%;height:22px;margin-top:-11px;border:4px solid rgba(255,255,255,.55);border-radius:50%;transform:rotate(-18deg);pointer-events:none}
+.planet .p-emo{font-size:46px;line-height:1;position:relative;z-index:1}
+.planet .p-lv{font-size:15px;color:var(--muted);line-height:1}.planet .p-t{font-size:17px;line-height:1.1}
+.planet .p-best{font:800 13px "Nunito",sans-serif;background:#fff6d9;border:2px solid #ffe08a;border-radius:999px;padding:1px 8px}
+@media (max-width:640px){.planet .ball{width:64px;height:64px}.planet .p-emo{font-size:28px}.planet .ball::after{left:-9px;right:-9px;height:14px;margin-top:-7px;border-width:3px}.planet .p-t{font-size:12px}.planet .p-lv{display:none}.map{margin:34px auto 30px}.map .planet{width:27%;gap:3px}.map .sun svg{width:70%}.planet .p-best{font-size:11px;padding:0 5px}.map .sun{font-size:12px}}
+.example{background:#eef7ff;border:2px dashed #9ed5f1;border-radius:14px;padding:8px 12px;font-size:18px;font-weight:700;margin:4px auto 10px;max-width:520px;text-align:center}
+.example .exw{display:inline-block;background:#fff;border:2px solid var(--violet);border-radius:10px;padding:0 10px;font-weight:800;color:var(--violet)}
+.example .arrow{margin:0 4px}
+/* start scene */
+.badge2{display:inline-block;background:var(--sun);color:var(--ink);font:800 15px "Nunito",sans-serif;padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 #e0a800}
+.scene{position:relative;max-width:560px;margin:6px auto 0}
+.scene-svg{width:100%;display:block;overflow:hidden}
+.rocket{animation:fly 7s linear infinite}
+@keyframes fly{0%{transform:translate(-60px,110px) rotate(-14deg)}100%{transform:translate(460px,0px) rotate(-14deg)}}
+.smoke{animation:smoke 2.4s ease-in-out infinite}
+@keyframes smoke{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(-6px);opacity:.6}}
+.blinkl{animation:bl 1.2s steps(2) infinite}@keyframes bl{50%{fill:#ffd36b}}
+.win{animation:winglow 2.6s ease-in-out infinite}.w2{animation-delay:.8s}.w3{animation-delay:1.6s}
+@keyframes winglow{50%{fill:#fff6c7}}
+.door{position:absolute;left:43.5%;width:13%;top:62%;height:24.5%;border:4px solid #2a86c4;border-bottom:0;border-radius:40px 40px 0 0;background:#ff9cc6;cursor:pointer;padding:0;transform-origin:left center;transition:transform .6s;z-index:2}
+.door .knob{position:absolute;right:16%;top:52%;width:9px;height:9px;border-radius:50%;background:#ffc93c}
+.door .dpanel{position:absolute;inset:18% 22% 30%;border:3px solid rgba(255,255,255,.55);border-radius:20px 20px 4px 4px}
+.door.knock{animation:knock .25s}@keyframes knock{30%{transform:translateX(-3px) rotate(-2deg)}70%{transform:translateX(3px) rotate(2deg)}}
+.door.open{background:#1f2340;pointer-events:none;animation:none}.door.open .dpanel,.door.open .knob{display:none}
+.door:not(.open){animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,201,60,.45)}}
+.zipout{position:absolute!important;left:37%;width:26%!important;top:46%;opacity:0;transform:translateY(30px) scale(.4);transition:all .5s cubic-bezier(.3,1.6,.5,1);z-index:1;animation:none!important}
+.zipout.show{opacity:1;transform:translateY(-8px) scale(1);z-index:3;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.knocks{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.knocks span{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25)}.knocks span.on{background:var(--sun)}
+/* start */
+.start-hero{text-align:center;color:#fff;padding:14px 0}
+.start-hero .zip{width:280px;max-width:62vw;margin:0 auto;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.start-hero h1{font-size:44px;line-height:1.05;margin:6px 0}
+.story{background:#f6f3ff;border:3px solid #e2dcff;border-radius:18px;padding:12px 16px;margin:12px 0;display:grid;gap:8px;color:var(--ink);text-align:left}
+.story .r{display:flex;gap:12px;align-items:flex-start;font-size:17px;font-weight:700;line-height:1.35}
+.story .ic{font-size:26px;flex:0 0 32px}
+.story b{color:#5b47e0}
+/* warm-up photo */
+.photo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:330px;margin:6px auto;background:#f6f3ff;border-radius:18px;padding:8px}
+.cell{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:44px;background:#fff;border-radius:12px;overflow:hidden}
+.cell .cov{cursor:pointer;position:absolute;inset:0;background:linear-gradient(135deg,#8b7bff,#5ec8ff);display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;transition:opacity .35s}
+.cell.open .cov{opacity:0;pointer-events:none}
+.cell:not(.open) .cov{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.15)}}
+/* house */
+.house{max-width:520px;margin:6px auto}
+.roof{height:0;border-left:50% solid transparent}
+.roofsvg{display:block;width:100%;height:auto}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#d79b52;padding:8px;border-radius:0 0 16px 16px}
+.room{border:0;border-radius:12px;min-height:92px;cursor:pointer;font:800 17px "Baloo 2",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.room .re{font-size:30px}
+.room.garden{grid-column:1/-1;background:#c9f2c9}
+.room.found{outline:4px solid var(--ok)}
+.room.miss{outline:4px solid #f3a9b5}
+.room .zp{position:absolute;right:6px;bottom:4px;width:40px}
+/* who card */
+.who-card{display:flex;align-items:center;justify-content:center;gap:10px;background:#f6f3ff;border-radius:18px;padding:12px;margin:6px 0}
+.game{border:3px dashed #e2dcff;border-radius:20px;padding:10px 12px 12px;margin-top:12px;background:#fcfbff}
+.gstars{display:inline-block;float:right;background:#fff6d9;border:2px solid #ffe08a;border-radius:999px;padding:2px 12px;font:800 16px "Nunito",sans-serif;color:var(--ink);letter-spacing:0}
+.center>.gstars{float:none;margin-bottom:6px}
+.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.35)}}
+.gtag{font:800 13px "Nunito",sans-serif;color:#8b7bff;letter-spacing:1px;margin-bottom:2px}
+.rooms2{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#d79b52;padding:8px;border-radius:0 0 16px 16px}
+.rm{border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rm.garden{grid-column:1/-1}
+.rm .rl2{font:800 15px "Baloo 2",sans-serif}
+.rm .objs{display:flex;gap:8px}
+.obj{border:0;background:rgba(255,255,255,.65);border-radius:12px;width:64px;height:64px;font-size:38px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.obj.no{opacity:.3}.obj.yes{background:#dcfbe9;outline:3px solid var(--ok)}
+.obj svg{width:52px}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.mc{perspective:800px;height:118px;cursor:pointer;border:0;background:none;padding:0}
+.mc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mc.open .in,.mc.done .in{transform:rotateY(180deg)}
+.mc .f{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:6px}
+.mc .bk{background:linear-gradient(135deg,#8b7bff,#5ec8ff);color:#fff;font-size:34px}
+.mc .fr{background:#fff;border:3px solid #e3e7fb;transform:rotateY(180deg);font:800 16px "Baloo 2",sans-serif;line-height:1.15}
+.mc .fr .pic{display:flex;align-items:flex-end;gap:2px;font-size:30px}
+.mc .fr .pic svg{width:42px}
+.mc.done .fr{border-color:var(--ok);background:#effcf6}
+.wheelbox{position:relative;max-width:260px;margin:6px auto}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:28px;color:#e0455b;z-index:2}
+.wheel{width:100%;height:auto;transition:transform 2.6s cubic-bezier(.17,.67,.2,1)}
+.arena{position:relative;height:380px;background:linear-gradient(180deg,#1b1f4b,#3b3fa0);border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-top:6px}
+.bub{position:absolute;bottom:-100px;width:100px;height:100px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffffff,#bfe8ff 45%,#7fc9f5);font:800 18px "Baloo 2",sans-serif;color:#1f2340;cursor:pointer;animation:rise linear forwards;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+.bub.pop{animation:pop2 .35s forwards}.bub.badtap{background:#ffd0d6}
+@keyframes rise{to{transform:translateY(-500px)}}
+@keyframes pop2{to{transform:scale(1.6);opacity:0}}
+.letter{background:#fffdf3;border:3px solid #f0e2b4;border-radius:16px;padding:12px 16px;font:700 19px "Nunito",sans-serif;line-height:1.5}
+.letter p{margin:2px 0}
+.tfs{display:grid;gap:8px;margin-top:10px}
+.tf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f5f6ff;border-radius:14px;padding:8px 10px;font:800 18px "Baloo 2",sans-serif}
+.tf .s{flex:1;min-width:180px}
+.tf button{border:0;border-radius:12px;font:800 16px "Baloo 2",sans-serif;padding:8px 14px;cursor:pointer;background:#fff;box-shadow:0 3px 0 #d7dbf3;min-height:44px}
+.tf.right{background:#dcfbe9}.tf.wrong{background:#ffe3e7}
+@media (max-width:640px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}.mc{height:108px}.obj{width:56px;height:56px;font-size:32px}}
+.who-card .z{width:70px}
+.family{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:#f6f3ff;border-radius:18px;padding:10px;margin:0 0 10px}
+.fm{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font:800 15px "Baloo 2",sans-serif;min-width:58px}
+.who-card .act{font-size:58px}
+.who-card .nm{font:800 22px "Baloo 2",sans-serif;background:#fff;border-radius:12px;padding:2px 12px}
+.q-big{font:800 24px "Baloo 2",sans-serif;text-align:center;margin:6px 0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.gap{display:inline-block;min-width:52px;min-height:1.1em;vertical-align:bottom;border-bottom:4px solid var(--violet);text-align:center;color:var(--violet)}
+/* big word */
+.wordcard{text-align:center;background:#f6f3ff;border-radius:18px;padding:12px}
+.wordcard .e{font-size:60px;line-height:1.1}
+.wordcard .w{font:800 32px "Baloo 2",sans-serif}
+/* zip says */
+.cmd{font:800 40px "Baloo 2",sans-serif;text-align:center;padding:22px 10px;border-radius:24px;background:linear-gradient(135deg,#dff7ea,#d6ecff);min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cmd .emo{font-size:58px}.cmd .zs{color:var(--zipdark);font-size:28px}
+/* results */
+.result{display:none;margin-top:14px;border:3px solid #e2dcff;border-radius:20px;padding:14px;background:#fbfaff}
+.result.show{display:block}
+.result h3{font-size:26px;text-align:center}
+.bigstars{font-size:40px;text-align:center;letter-spacing:4px;margin:4px 0}
+.rlist{display:grid;gap:6px;margin:10px 0}
+.rl{display:flex;gap:8px;align-items:flex-start;background:#fff;border-radius:12px;padding:8px 10px;font-weight:800;font-size:16px;line-height:1.3}
+.rl .ic{font-size:18px;flex:none}
+.rl small{display:block;font-weight:700;color:var(--muted)}
+/* final badge */
+.badge{width:220px;height:220px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#ffc93c 55%,#f0a500);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 10px #fff,0 0 0 18px #ffc93c,0 20px 50px rgba(0,0,0,.35);text-align:center;font-family:"Baloo 2",sans-serif}
+.badge .b1{font-size:14px;font-weight:800;color:#8a5a00;letter-spacing:1px}.badge .b2{font-size:30px;font-weight:800;color:#5a3a00;line-height:1}.badge .b3{font-size:42px}
+.cans{display:flex;flex-direction:column;gap:8px;max-width:520px;margin:12px auto}
+.can{border:3px solid #e3e7fb;background:#fff;border-radius:14px;padding:10px 14px;font:800 19px "Baloo 2",sans-serif;cursor:pointer;text-align:left;min-height:50px}
+.can.sel{background:#dcfbe9;border-color:var(--ok)}
+/* homework */
+.hwtabs{display:flex;gap:8px;margin:6px 0}
+.hwtab{border:0;border-radius:14px;padding:8px 18px;font:800 19px "Baloo 2",sans-serif;background:#eef1ff;box-shadow:0 4px 0 #c9cff0;cursor:pointer;min-height:48px}
+.hwtab.on{background:var(--violet);color:#fff;box-shadow:0 4px 0 #5b47e0}
+.hwp{display:none}.hwp.on{display:block}
+.things{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.thing{border:3px solid #e3e7fb;background:#fff;border-radius:14px;padding:6px 12px;font:800 17px "Nunito",sans-serif;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:6px}
+.thing .e{font-size:26px}
+.thing.sel{border-color:var(--violet);background:#efeaff;transform:scale(1.06)}
+.thing.done{opacity:.35;pointer-events:none}
+.room .placed{font-size:20px;line-height:1}
+/* misc */
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:150;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.starfly{position:fixed;z-index:160;font-size:32px;pointer-events:none;animation:starfly 1s ease forwards}
+@keyframes starfly{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0}}
+.zip-wave .arm-r{transform-origin:150px 120px;animation:wave 1s ease-in-out infinite}
+@keyframes wave{50%{transform:rotate(-25deg)}}
+.blink .eye{animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.eye{transform-box:fill-box;transform-origin:center}
+select.voice{background:#eef1ff;border:0;border-radius:12px;padding:8px 10px;font:700 14px "Nunito",sans-serif;max-width:100%}
+#tmr{position:fixed;right:12px;bottom:12px;z-index:120;display:flex;align-items:center;gap:8px;background:rgba(20,22,60,.85);border-radius:999px;padding:5px 14px 5px 5px;color:#fff;font:700 14px "Nunito",sans-serif;cursor:pointer;user-select:none}
+#tmr svg{width:36px;height:36px;transform:rotate(-90deg)}
+#tmr .bg{fill:none;stroke:rgba(255,255,255,.2);stroke-width:4}
+#tmr .fg{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke .4s}
+#tmr .t2{opacity:.75;font-weight:600;font-size:12px}
+#tmr.over{box-shadow:0 0 0 5px rgba(255,77,109,.5)}
+@media (max-width:640px){
+  .brand .bt{display:none}
+  .title{font-size:26px}.start-hero h1{font-size:34px}
+  .card{padding:14px}
+  .map{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zipbox .zip{width:70px}.bubble{font-size:17px}
+  .goal{font-size:17px}
+  .cmd{font-size:32px}
+  #tmr{display:none}
+  .dots{display:none}
+  .brand{flex:1}
+  .q-big{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#muteBtn.muted{background:#ffc93c;color:#1f2340}
+/* ===== Lesson 5: Zip's picnic ===== */
+.badge2{display:inline-block;background:var(--sun);color:var(--ink);font:800 15px "Nunito",sans-serif;padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 #e0a800}
+/* start: phone call */
+.phone{width:250px;height:400px;margin:12px auto 0;border-radius:36px;background:#11132e;border:8px solid #2a2d5e;box-shadow:0 18px 50px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.ring{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:34px;background:linear-gradient(#3b2a6e,#1b1f4b)}
+.cav{width:120px;height:120px;border-radius:50%;background:#e9fff2;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;animation:callp 1.2s ease-in-out infinite}
+.cav .zip{width:96px}
+@keyframes callp{50%{box-shadow:0 0 0 14px rgba(95,211,141,.25)}}
+.cname{color:#fff;font:800 22px "Baloo 2",sans-serif;margin-top:14px}
+.cnum{color:#cfd3ff;font:700 14px "Nunito",sans-serif}
+.ans{margin-top:auto;margin-bottom:6px;width:74px;height:74px;border-radius:50%;border:0;background:#2fbf62;font-size:34px;cursor:pointer;animation:wig 1s ease-in-out infinite;box-shadow:0 6px 0 #1f8a45}
+@keyframes wig{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.ansh{color:#fff;font:800 14px "Nunito",sans-serif;margin-bottom:22px}
+.vid{position:absolute;inset:0}
+.vbg{position:absolute;inset:0;background:linear-gradient(#bfe8ff 0 55%,#8fdc9c 55%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px}
+.vbg .zip{width:170px}
+.vbask{position:absolute;right:18px;bottom:30px;font-size:54px}
+.vlive{position:absolute;top:12px;left:12px;background:#e0455b;color:#fff;font:800 12px "Nunito",sans-serif;padding:3px 8px;border-radius:8px}
+#chatBtns .btn{margin:6px}
+/* picture pairs */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:10px auto}
+.pcard{position:relative;border:4px solid #e4e6ff;border-radius:18px;padding:0;background:#fff;cursor:pointer;overflow:hidden;font:inherit}
+.pcard.right{border-color:var(--ok);box-shadow:0 0 0 4px #c9f5dc}
+.pcard.wrong{border-color:var(--bad);opacity:.55}
+.pcard .tag{position:absolute;left:8px;top:6px;z-index:5;background:#fff;border-radius:8px;padding:0 8px;font:800 16px "Baloo 2",sans-serif}
+.scn{position:relative;aspect-ratio:4/3;background:linear-gradient(#ffe3f1 0 55%,#8fdc9c 55%)}
+.scn .o{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none}
+.scn .br{position:absolute;transform:translate(-50%,-50%);width:58%;height:22%;border:9px solid #b07a46;border-bottom:0;border-radius:90px 90px 0 0;box-sizing:border-box;z-index:2}
+.scn .wt{position:absolute;transform:translate(-50%,-50%);width:70%;height:16%;background:#5ec8ff;border-radius:10px;z-index:1}
+.scn .bx{position:absolute;transform:translate(-50%,-50%);width:40%;height:28%;background:#e0a96a;border:4px solid #b07a46;border-radius:6px;box-sizing:border-box;z-index:3}
+.scn .hl{position:absolute;transform:translate(-50%,-50%);width:80%;height:46%;background:#6cc27e;border-radius:50% 50% 0 0;z-index:1}
+.scn .ch{position:absolute;transform:translate(-50%,-50%);width:34%;height:6%;background:#b07a46;border-radius:4px;z-index:2}
+.scn .ch::before,.scn .ch::after{content:"";position:absolute;top:100%;width:10%;height:220%;background:#b07a46}
+.scn .ch::before{left:6%}.scn .ch::after{right:6%}
+/* level 2: four picnics */
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:620px;margin:10px auto}
+.pic{position:relative;border:4px solid #e4e6ff;border-radius:16px;background:linear-gradient(#bfe8ff 0 45%,#8fdc9c 45%);aspect-ratio:3/4;cursor:pointer;padding:0;font:inherit;overflow:hidden}
+.pic .lt{position:absolute;left:6px;top:4px;font:800 18px "Baloo 2",sans-serif;background:#fff;border-radius:8px;padding:0 7px}
+.pic .bl{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);width:82%;height:26%;border-radius:10px;background:repeating-linear-gradient(45deg,#ff6fa5 0 10px,#fff 10px 20px)}
+.pic .f{position:absolute;left:34%;bottom:26%;font-size:34px;transform:translateX(-50%)}
+.pic .a{position:absolute;left:70%;bottom:44%;font-size:34px;transform:translateX(-50%)}
+.pic .x{position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:#e0455b;font:800 16px sans-serif;cursor:pointer;box-shadow:0 2px 0 #ddd;z-index:3}
+.pic.out{opacity:.25;filter:grayscale(1)}
+.pic.out .x{background:#e0455b;color:#fff}
+.pic.win{border-color:var(--ok);box-shadow:0 0 0 4px #c9f5dc;opacity:1;filter:none}
+.qchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.qchip{border:3px solid #e3e7fb;background:#fff;border-radius:14px;padding:8px 14px;font:800 18px "Baloo 2",sans-serif;cursor:pointer}
+.qchip.asked{background:#f1f2fb;color:var(--muted)}
+/* level 3 */
+.thw{text-align:center;font:800 34px "Baloo 2",sans-serif;min-height:46px}
+.pcard .big{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;font-size:72px;background:#f6f3ff}
+.pcard .cap{display:block;font:800 18px "Baloo 2",sans-serif;padding:4px 0 6px}
+.btn.mode{background:#eef1ff;color:var(--ink);box-shadow:0 4px 0 #c9cff0}
+.btn.mode.on{background:var(--violet);color:#fff;box-shadow:0 4px 0 #5b47e0}
+.modes{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
+/* level 4: whose */
+.list{max-width:420px;margin:6px auto;background:#fffdf3;border:3px solid #f0e2b4;border-radius:14px;padding:10px 14px;font:700 18px "Nunito",sans-serif;line-height:1.6}
+.list b{color:#b0457b}
+.people{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:560px;margin:10px auto}
+.pers{border:4px dashed #d9dcf5;border-radius:16px;background:#fff;padding:8px 2px;text-align:center;cursor:pointer;font:inherit;min-height:120px}
+.pers .pe{font-size:48px;line-height:1}
+.pers .pn{font:800 17px "Baloo 2",sans-serif}
+.pers .pg2{font-size:30px;min-height:34px}
+.pers.hover{border-color:var(--violet);background:#f3f0ff}
+.pers.bad{animation:bump .4s}
+.thing{display:flex;justify-content:center;margin:6px 0}
+.thing .tk{font-size:64px;line-height:1;background:#fff6d9;border:4px solid #ffe08a;border-radius:20px;padding:10px 18px;touch-action:none;cursor:grab;user-select:none}
+.thing .tk.drag{position:fixed;z-index:80;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+/* final */
+.picnic{display:flex;gap:10px;justify-content:center;font-size:52px;margin:10px 0}
+.picnic span{animation:hop .8s ease-in-out infinite}
+.picnic span:nth-child(2){animation-delay:.15s}.picnic span:nth-child(3){animation-delay:.3s}.picnic span:nth-child(4){animation-delay:.45s}
+@keyframes hop{50%{transform:translateY(-10px)}}
+/* homework */
+.hgtext{font-size:20px;text-align:center;display:block}
+.whosep{display:flex;justify-content:center;gap:10px;align-items:flex-end;font-size:76px;margin:8px 0}
+.whosep .nm{font:800 20px "Baloo 2",sans-serif;display:block;text-align:center}
+@media (max-width:520px){.pics{grid-template-columns:repeat(2,1fr)}.people{grid-template-columns:repeat(2,1fr)}.pcard .big{font-size:56px}}
+.thing:empty{display:none}
+
+/* roles */
+.rolesw{float:right;display:flex;gap:4px;background:#eef1ff;border-radius:999px;padding:3px}
+.rolesw button{border:0;border-radius:999px;background:transparent;font:800 13px "Nunito",sans-serif;padding:5px 10px;cursor:pointer;color:var(--muted)}
+.rolesw button.on{background:var(--violet);color:#fff}
+body.role-t .kv{display:none!important}
+body.role-k .tv{display:none!important}
+.secret{max-width:360px;margin:8px auto;border:4px solid #ffd0e4;border-radius:18px;overflow:hidden}
+.secret.big1{display:flex;align-items:center;justify-content:center;font-size:120px;aspect-ratio:4/3;background:#f6f3ff}
+.grid12{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.pcard.sel{border-color:var(--sun);box-shadow:0 0 0 4px #ffe9a8}
+.pcard.right .tag{background:#c9f5dc}
+.shh{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:800 16px "Baloo 2",sans-serif}
+.pers.no2{opacity:.35}
+.bigpic{max-width:520px;margin:8px auto;border-radius:18px;overflow:hidden;border:3px solid #e4e6ff}
+.tk{font:800 26px "Baloo 2",sans-serif;min-width:70px;text-align:center}
+.xtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.xp{display:none}.xp.on{display:block}
+.xh{font-size:22px;margin:8px 0}
+.qq{text-align:center;min-height:150px}
+.qqe{font-size:90px;line-height:1.1}
+.qqq{font:800 26px "Baloo 2",sans-serif}
+.hintc{font:800 20px "Baloo 2",sans-serif;color:var(--ok);margin-top:6px}
+@media (max-width:760px){.grid12{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.grid12{grid-template-columns:repeat(2,1fr)}.rolesw{float:none;margin-bottom:6px;width:max-content}}
+.wrap{padding-bottom:70px!important}
+.xtab{border:0;border-radius:14px;padding:8px 14px;font:800 17px "Baloo 2",sans-serif;background:#eef1ff;box-shadow:0 4px 0 #c9cff0;cursor:pointer;min-height:44px}.xtab.on{background:#ff9a2e;color:#fff;box-shadow:0 4px 0 #d77a12}
+
+.scn{background:linear-gradient(#bfe8ff 0 55%,#8fdc9c 55%)!important}
+.scn .pd{position:absolute;transform:translate(-50%,-50%);width:28%;height:16%;background:#5ec8ff;border-radius:50%;z-index:1}
+.clues{font:800 20px "Baloo 2",sans-serif;margin:4px 0 8px}
+.clues span{display:inline-block;font-size:30px;background:#fff6d9;border:3px solid #ffe08a;border-radius:14px;padding:2px 8px;margin:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .bigpic{margin:4px 0}.plab{font:800 17px "Baloo 2",sans-serif;text-align:center}
+.tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.stk{font-size:34px;width:58px;height:58px;border-radius:14px;border:3px solid #e3e7fb;background:#fff;cursor:pointer;padding:0}
+.stk.on{border-color:var(--violet);background:#f3f0ff;transform:scale(1.08)}
+.mkb .scn{cursor:crosshair}
+
+.note{color:var(--muted);font:700 15px "Nunito",sans-serif;margin:4px 0 8px}
+.frames{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}.frame{background:#fff6d9;border:3px solid #ffe08a;border-radius:14px;padding:4px 12px;font:800 19px "Baloo 2",sans-serif}
+.gtq{cursor:pointer}.gtq.asked{opacity:.55}
+.gtgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:620px;margin:8px auto}
+.gtc{position:relative;border:4px solid #e4e6ff;border-radius:16px;background:#fff;text-align:center;padding:8px 2px;cursor:pointer}
+.gtc .ge{display:block;font-size:44px;line-height:1.1}.gtc .gn{display:block;font:700 13px "Nunito",sans-serif;color:var(--muted)}
+.gtc .x{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;border:0;background:#fff;color:#e0455b;font:800 15px sans-serif;box-shadow:0 2px 0 #ddd;cursor:pointer}
+.gtc.out{opacity:.25;filter:grayscale(1)}.gtc.out .x{background:#e0455b;color:#fff}.gtc.win{border-color:var(--ok);box-shadow:0 0 0 4px #c9f5dc}
+@media (max-width:520px){.gtgrid{grid-template-columns:repeat(2,1fr)}}
+/* ===== Lesson 6: Beep the robot ===== */
+.boxst{position:relative;height:230px;max-width:420px;margin:10px auto 0}
+.bigbox{position:absolute;left:50%;bottom:0;transform:translateX(-50%);cursor:pointer;width:200px;text-align:center}
+.bigbox .bxf{font-size:170px;line-height:1;position:relative}
+.bigbox .bxq{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:800 44px "Baloo 2",sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.bigbox.shk{animation:shk .45s}
+@keyframes shk{20%{transform:translateX(-50%) rotate(-8deg)}60%{transform:translateX(-50%) rotate(8deg)}}
+.bigbox.open{opacity:.35;transform:translateX(-50%) scale(.85);transition:.4s}
+.robot0{position:absolute;left:50%;bottom:60px;transform:translateX(-50%) scale(.2);font-size:120px;opacity:0;transition:all .6s cubic-bezier(.3,1.6,.5,1);z-index:3}
+.robot0.show{opacity:1;transform:translateX(-50%) scale(1);bottom:90px}
+.robo{font-size:84px;line-height:1;flex:0 0 auto}
+.robo.big{font-size:120px;margin:8px 0}
+.robo.dance{animation:wob .5s ease 4}
+@keyframes wob{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.w1pic{max-width:420px}
+.arrowpic{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:150px;background:#f6f3ff}
+.scn .pt{position:absolute;transform:translate(-50%,-50%) perspective(200px) rotateX(55deg);width:26%;height:70%;background:#ecd29e;border-radius:10px;z-index:1}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:420px;margin:8px auto;background:#a6e3b0;padding:6px;border-radius:16px}
+.gc{aspect-ratio:1/1;border-radius:10px;background:#c9f0d1;display:flex;align-items:center;justify-content:center;font-size:34px;position:relative}
+.gc .mb{font-size:26px}
+.gc .rb{position:relative;z-index:2;font-size:36px;display:inline-block}
+.gc .rb.bump{animation:shk2 .4s}
+@keyframes shk2{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gc .under{position:absolute;right:2px;bottom:0;font-size:20px}
+.stage3{position:relative;height:200px;max-width:420px;margin:8px auto;border-radius:18px;background:linear-gradient(#bfe8ff 0 62%,#8fdc9c 62%);overflow:hidden;border:3px solid #e4e6ff}
+.stage3 .rb3{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:96px;line-height:1}
+.stage3 .prop{position:absolute;right:16%;bottom:40px;font-size:56px}
+.stage3.jump .rb3{animation:j3 .7s ease-in-out infinite}
+@keyframes j3{50%{bottom:90px}}
+.stage3.dance .rb3{animation:wob .6s ease-in-out infinite}.stage3.dance .prop{left:16%;right:auto;top:20px;bottom:auto}
+.stage3.sleep .rb3{transform:translateX(-50%) rotate(-80deg)}.stage3.sleep .prop{right:28%;bottom:120px}
+.stage3.swim{background:linear-gradient(#bfe8ff 0 50%,#5ec8ff 50%)}.stage3.swim .rb3{animation:sw 1.2s ease-in-out infinite}.stage3.swim .prop{left:10%;bottom:10px;font-size:70px}
+@keyframes sw{50%{transform:translateX(-30%) translateY(6px)}}
+.stage3.run .rb3{animation:run3 1.1s linear infinite}.stage3.run .prop{right:auto;left:6%}
+@keyframes run3{0%{left:20%}100%{left:85%}}
+.stage3.cook .prop,.stage3.read .prop{right:24%;bottom:60px}
+.sit{text-align:center;margin:8px 0}
+.sit .se{font-size:80px;line-height:1.1}
+.sit .st{font:800 22px "Baloo 2",sans-serif}
+#p4Opts .opt small{display:block;font:700 13px "Nunito",sans-serif;color:var(--muted)}
+.opt.big2{font-size:44px}
+.mb{display:inline-block;width:1.6em;height:.8em;border:.18em solid #b07a46;border-bottom:0;border-radius:1em 1em 0 0;vertical-align:middle;box-sizing:border-box}
+.goal .mb{font-size:24px}.gc .mb{font-size:24px}
+#p4Opts .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;line-height:1.2}#p4Opts .opt small{margin-top:3px}
+/* puppy */
+.bigbox .bxf{font-size:150px}
+.zipside{position:absolute!important;left:2%;bottom:0;width:90px!important}
+.house{position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-width:420px;margin:44px auto 8px;background:#f3d9b1;padding:8px;border-radius:0 0 14px 14px;border:4px solid #c8955b}
+.house .roof{position:absolute;left:-6%;right:-6%;top:-44px;height:44px;background:#e0455b;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.room{position:relative;aspect-ratio:3/2;background:#fffaf2;border-radius:10px;display:flex;align-items:center;justify-content:center;border:3px solid #e9cfa6}
+.room.gd{grid-column:1/3;aspect-ratio:6/2;background:#a6e3b0;border-color:#7cd38f}
+.room .re{font-size:38px;opacity:.9}
+.room .pup{position:absolute;right:10%;bottom:6%;font-size:40px;animation:hop .8s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-8px)}}
+.stage3 .roomtag{position:absolute;left:10px;top:8px;font-size:40px;background:#fff;border-radius:12px;padding:2px 6px}
+.stage3{background:linear-gradient(#fffaf2 0 62%,#e9cfa6 62%)}
+.stage3.out{background:linear-gradient(#bfe8ff 0 62%,#8fdc9c 62%)}
+.stage3.eat .prop,.stage3.drink .prop{right:26%;bottom:20px}
+.stage3.eat .rb3,.stage3.drink .rb3{animation:nod 1s ease-in-out infinite}
+@keyframes nod{50%{transform:translateX(-50%) rotate(12deg)}}
+.stage3.play .prop{animation:j3 .8s ease-in-out infinite;bottom:20px}
+.stage3.tv .prop{right:12%;bottom:60px;font-size:70px}
+
+/* warm-up */
+.wq{text-align:center;margin:8px 0}
+.wqe{font-size:90px;line-height:1.1}
+.wqq{font:800 26px "Baloo 2",sans-serif}
+.wqnav{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px}
+.wqn{font:800 18px "Baloo 2",sans-serif;color:var(--muted)}
+
+.wlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.wrow{display:flex;gap:10px;align-items:center;background:#f7f8ff;border:3px solid #e4e6ff;border-radius:16px;padding:8px 10px}
+.wrow .we{font-size:40px;line-height:1}
+.wqq2{font:800 19px "Baloo 2",sans-serif;line-height:1.2}
+.wa{font:700 15px "Nunito",sans-serif;color:#7a5a00;background:#fff6d9;border-radius:10px;padding:2px 8px;margin-top:4px;display:inline-block}
+@media (max-width:620px){.wlist{grid-template-columns:1fr}}
+
+.askbox{margin-top:14px;background:#eef9ff;border:3px dashed #9ad8ff;border-radius:18px;padding:10px 12px}
+.asklist{display:flex;flex-direction:column;gap:8px}
+.askchip{font:800 19px "Baloo 2",sans-serif;text-align:left;background:#fff;border:3px solid #cfe9ff;border-radius:14px;padding:8px 12px;cursor:pointer;color:#2b2b45}
+.askchip .qw{background:#ff5fa2;color:#fff;border-radius:8px;padding:0 8px;margin-right:2px}
+.askchip.done{background:#e7ffe9;border-color:#7fdc8a}
+.askchip .pk{display:inline-block;background:#fff6d9;border:2px dashed #f2c94c;border-radius:10px;padding:0 6px;cursor:pointer}
+.askchip .pk.open{border-style:solid}.askchip .pk i{font-style:normal;color:#7a5a00}
+.sbstage{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;background:#fff4f8;border:3px dashed #ff9cc6;border-radius:20px;padding:14px;margin:8px auto;max-width:460px}
+.sbstage.fixed{background:#ecffef;border-color:#7fdc8a;border-style:solid}
+.sbroom{font-size:64px;line-height:1;text-align:center}.sbroom small{display:block;font:800 16px "Nunito",sans-serif;color:#555}
+.sbdog{font-size:60px;line-height:1}.sbq,.sbok{position:absolute;top:6px;right:10px;font-size:30px}
+.ttpair{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0}
+.ttc{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:4px solid #e4e6ff;border-radius:20px;padding:12px 18px;cursor:pointer;min-width:120px}
+.ttc span{font-size:64px;line-height:1}.ttc b{font:800 18px "Baloo 2",sans-serif;color:#2b2b45}
+.ttc.on{border-color:#2fbf62;background:#ecffef;transform:scale(1.05)}
+.ttor{font:800 20px "Baloo 2",sans-serif;color:#8b7bff}
+/* ===== lesson 7 ===== */
+.partyst{position:relative;height:230px;max-width:440px;margin:10px auto 0;border-radius:24px;background:#2a2f6b;overflow:hidden;transition:background .6s}
+.partyst.on{background:linear-gradient(#ffe9f3,#fff7d6)}
+.partyst .mess{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.partyst.on .mess{opacity:1}
+.partyst .mess span{position:absolute;font-size:46px}
+.partyst .zipp{position:absolute;right:8px;bottom:4px;width:120px}
+.switch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:84px;cursor:pointer;background:none;border:0;filter:drop-shadow(0 0 18px #ffe066);animation:pulse 1.2s infinite}
+.partyst.on .switch{display:none}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.example{background:#f3f0ff;border:3px dashed #b9aaff;border-radius:16px;padding:8px 12px;margin:8px 0;font:800 18px "Baloo 2",sans-serif;color:#3b2f80}
+.example small{display:block;font:700 13px "Nunito",sans-serif;color:#7a70a8}
+.room7{position:relative;height:300px;max-width:520px;margin:8px auto;border-radius:20px;background:linear-gradient(#fdf3e7 0 70%,#e9c9a3 70%);overflow:hidden;border:4px solid #f0d9b8}
+.room7 .o7{position:absolute;line-height:1;transform:translate(-50%,-100%)}
+.room7 .cover{position:absolute;inset:0;z-index:20;background:#4b4f9a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 26px "Baloo 2",sans-serif;opacity:0;pointer-events:none;transition:opacity .4s}
+.room7 .cover b{font-size:70px}
+.room7.hide .cover{opacity:1;pointer-events:auto}
+.tbar{height:10px;border-radius:9px;background:#e8e6ff;max-width:520px;margin:4px auto;overflow:hidden}.tbar i{display:block;height:100%;background:#8b7bff;width:100%}
+.qcard{text-align:center;font:800 24px "Baloo 2",sans-serif;margin:8px 0}
+.qcard .qe{font-size:46px;display:block}
+.friends{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin:8px auto}
+.fr{background:#fff;border:3px solid #e4e6ff;border-radius:16px;padding:6px;cursor:pointer;font:800 17px "Baloo 2",sans-serif;text-align:center}
+.fr span{font-size:34px;display:block;line-height:1.1}.fr i{font-style:normal;font-size:22px}
+.fr.right{border-color:#2fbf62;background:#ecffef}.fr.wrong{border-color:#ff6f91;background:#fff0f4;opacity:.6}
+.gift{text-align:center;font-size:96px;line-height:1;margin:6px 0;cursor:default;position:relative}
+.gift.shk{animation:shk .5s}.gift .inside{font-size:30px;display:block;font-family:"Baloo 2",sans-serif;font-weight:800}
+@keyframes shk{20%{transform:rotate(-12deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:560px;margin:8px auto}
+.board .bh{font:800 14px "Baloo 2",sans-serif;text-align:center;background:#1b1f4b;color:#fff;border-radius:10px;padding:6px 2px;line-height:1.15}
+.board .bh span{font-size:24px;display:block}
+.bc{font:800 26px "Baloo 2",sans-serif;background:#8b7bff;color:#fff;border:0;border-radius:12px;padding:12px 0;cursor:pointer;box-shadow:0 4px 0 #6253d6}
+.bc.used{background:#e4e6ff;color:#a9a6d6;box-shadow:none;cursor:default}.bc.won{background:#2fbf62;box-shadow:none}.bc.lost{background:#ff9cb8;box-shadow:none}
+.score{display:flex;justify-content:center;gap:14px;font:800 22px "Baloo 2",sans-serif;margin:6px 0}
+.score div{background:#fff;border:3px solid #e4e6ff;border-radius:14px;padding:4px 14px}
+.qbox{background:#fffbea;border:3px solid #ffe08a;border-radius:18px;padding:10px;margin:8px auto;max-width:560px;text-align:center;display:none}
+.qbox.show{display:block}
+.reels{display:flex;justify-content:center;gap:14px;margin:10px 0}
+.reel{width:150px;height:130px;background:#fff;border:4px solid #e4e6ff;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 18px "Baloo 2",sans-serif}
+.reel span{font-size:58px;line-height:1.1}.reel.spin span{animation:blur .1s linear infinite}
+@keyframes blur{50%{transform:translateY(-6px)}}
+.hpics{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hpic{position:relative;width:150px;height:120px;background:#fff;border:4px solid #e4e6ff;border-radius:16px;cursor:pointer}
+.hpic .o7{position:absolute;line-height:1;transform:translate(-50%,-100%)}
+.hpic.right{border-color:#2fbf62;background:#ecffef}.hpic.wrong{border-color:#ff6f91;opacity:.5}
+.phr{display:flex;flex-direction:column;gap:8px;max-width:520px;margin:8px auto}
+.phl{font:800 18px "Baloo 2",sans-serif;display:flex;align-items:center;gap:6px}
+.phi{flex:1;font:700 18px "Nunito",sans-serif;padding:10px 12px;border:3px solid #e4e6ff;border-radius:14px;outline:none}.phi:focus{border-color:#8b7bff}
+.letter{background:#fffdf5;border:3px solid #ffe08a;border-radius:18px;padding:12px 16px;max-width:560px;margin:8px auto;font:700 20px/1.6 "Nunito",sans-serif;color:#2b2b45;box-shadow:0 4px 0 #f3d36b}
+.nw{background:#e9f6ff;border-bottom:3px dashed #5ec8ff;border-radius:6px;padding:0 3px;cursor:pointer;font-weight:800;position:relative}
+.nw.open::after{content:attr(data-ru);position:absolute;left:0;top:100%;margin-top:2px;background:#1b1f4b;color:#fff;font:700 13px "Nunito",sans-serif;padding:2px 8px;border-radius:8px;white-space:nowrap;z-index:5}
+.gpstage{display:flex;justify-content:center;align-items:center;gap:30px;margin:8px 0}
+.gpf{font-size:70px;line-height:1;text-align:center}.gpf b{display:block;font:800 18px "Baloo 2",sans-serif}
+.gpg{font-size:70px;line-height:1;text-align:center}.gpg small{display:block;font:800 16px "Baloo 2",sans-serif}
+</style>
+</head>
+<body>
+</head>
+<body>
+<svg id="stars-bg"></svg>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="bz zipmini"></span><span class="bt">Mission: Help Zip!</span></div>
+    <div class="dots" id="dots"></div>
+    <select class="tb voicetb" id="voiceSel" title="Voice"></select>
+    <button class="tb" id="muteBtn" title="Zip talks by himself">🔈 Sound: on</button>
+    <button class="tb" data-go="map">🗺️ Map</button>
+    <button class="tb" data-go="hw">🕵️ Homework</button>
+    <a class="tb" href="words.html" style="text-decoration:none;display:inline-flex;align-items:center">🃏 Words</a> <a class="tb" id="homeBtn" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">🏠 Missions</a>
+    <button class="tb" id="ruToggle" title="Show all Russian">RU: all</button>
+    <div class="starcount">⭐ <span id="stars">0</span>/<span id="starsMax">33</span></div>
+  </div>
+
+
+  <!-- WARM-UP: talk time -->
+  <section class="screen active" data-s="warm">
+    <div class="card">
+      <span class="level-tag" style="background:#2fbf62">TALK TIME</span>
+      <h2 class="title">Let's talk! 😊</h2>
+      <div class="goal">Your teacher asks. Answer! <button class="rub">RU</button><div class="ru">Учитель задаёт вопросы — отвечай полной фразой.</div></div>
+      <div class="wlist" id="wList"></div>
+      <div class="center"><button class="btn small ghost" data-help="wqHelp">💡 Help</button></div>
+      <div class="help" id="wqHelp"><div id="wqHelpTxt"></div></div>
+      <div class="askbox">
+        <h3 class="xh">🔄 Your turn! Ask your teacher.</h3>
+        <div class="goal">Ask 3 questions! Tap a picture to see the word. <button class="rub">RU</button><div class="ru">Задай учителю 3 вопроса. Не знаешь слово — нажми на картинку, и оно появится. Учитель нажимает на вопрос, который ты задал(а), и ставит ✅.</div></div>
+        <div class="row" style="margin-bottom:6px"><button class="btn small blue" data-help="hAsk">💡 How to ask</button></div>
+        <div class="help" id="hAsk"><button class="rub" style="float:right">RU</button>
+          <h4 class="rt">Questions: the small word jumps!</h4><div class="rts">Как задать вопрос</div>
+          <div class="ru">В вопросе маленькое слово (are, is, have, can) прыгает на первое место. Если такого слова нет — в начало ставим do.</div>
+          <div class="rrow">You <b>are</b> happy. → <span class="pill">Are</span> you happy?</div>
+          <div class="rrow">It <b>is</b> big. → <span class="pill">Is</span> it big?</div>
+          <div class="rrow">You <b>have</b> got a cat. → <span class="pill">Have</span> you got a cat?</div>
+          <div class="rrow">You <b>can</b> swim. → <span class="pill">Can</span> you swim?</div>
+          <div class="rrow">You like apples. → <span class="pill">Do</span> you like apples?</div>
+        </div>
+        <div class="asklist" id="askList"></div>
+        <div class="center" style="margin-top:6px"><span class="tk" id="askN">✅ 0 / 3</span> <button class="btn small ghost" data-help="askHelp">💡 Help</button></div>
+        <div class="help" id="askHelp"><div id="askHelpTxt"></div></div>
+      </div>
+      <div class="nav" style="justify-content:flex-end"><button class="btn pink" data-go="start">🚀 Mission time ▶</button></div>
+    </div>
+  </section>
+
+  <section class="screen" data-s="start">
+    <div class="start-hero">
+      <div class="badge2">🕵️ Secret Agent · Mission 7</div>
+      <h1>Zip's New Year party</h1>
+      <div class="partyst" id="partySt">
+        <div class="mess">
+          <span style="left:8%;top:55%">🧦</span><span style="left:30%;top:20%">🎈</span><span style="left:52%;top:60%">📦</span>
+          <span style="left:18%;top:8%">🎁</span><span style="left:44%;top:6%">🎄</span><span style="left:66%;top:28%">🧸</span>
+          <div class="zipp zip" id="zipP"></div>
+        </div>
+        <button class="switch" id="lightBtn">💡</button>
+      </div>
+      <div class="card" style="text-align:left;margin:14px auto 0;max-width:640px">
+        <div class="goal" id="lightTask" style="margin:0">It's dark! Tap the lamp. <button class="rub">RU</button><div class="ru">Темно! Нажми на лампочку.</div></div>
+        <div class="talk" id="chatTalk"></div>
+        <div class="center" id="chatBtns"></div>
+        <div class="nav" style="justify-content:flex-end"><button class="btn green" data-go="l1" id="startBtn" style="visibility:hidden">Let's go ▶</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" data-s="map">
+    <div class="card">
+      <span class="level-tag">MAP</span>
+      <h2 class="title">Zip's planet map</h2>
+      <div class="goal">Tap a planet. <button class="rub">RU</button><div class="ru">Нажми на планету.</div></div>
+      <div class="map" id="map"></div>
+      <div class="row" style="justify-content:space-between">
+        <button class="btn small" id="mapBack">◀ Back to the lesson</button>
+        <button class="btn small ghost" id="resetAll">🔁 Play again from the start</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 1: Zip's letter -->
+  <section class="screen" data-s="l1">
+    <div class="card">
+      <span class="level-tag">LEVEL 1</span>
+      <h2 class="title">A letter from Zip 📩</h2>
+      <div class="goal">Read Zip's letter. Then answer the questions. <button class="rub">RU</button><div class="ru">Прочитай письмо Зипа вслух. Новые слова выделены — нажми на них, чтобы увидеть перевод. Потом ответь на вопросы.</div></div>
+      <div class="letter" id="ltText"></div>
+      <div class="center"><button class="btn small ghost" id="ltListen">🔊 Listen</button></div>
+      <div class="game"><div class="gtag">🎮 QUESTIONS</div>
+        <div class="prog" id="ltProg"></div>
+        <div class="qcard" id="ltQ"></div>
+        <div class="center"><button class="btn small ghost" data-help="ltHelp">💡 Help</button></div>
+        <div class="help" id="ltHelp"><div class="q-big" id="ltHelpTxt"></div></div>
+        <div class="talk" id="ltTalk"></div>
+        <div class="center" id="ltCheck" style="margin-top:8px"><button class="btn green" id="ltYes">✅ Right!</button> <button class="btn pink" id="ltNo">🔁 Again</button></div>
+        <div class="result" id="ltRes"></div>
+      </div>
+      <div class="askbox" id="ltReply" style="display:none">
+        <h3 class="xh">✍️ Now answer Zip! Say it.</h3>
+        <div class="goal">Say your answer to Zip. <button class="rub">RU</button><div class="ru">Ответь Зипу вслух — 4 предложения. Вместо «…» скажи своё. Учитель отмечает каждое предложение.</div></div>
+        <div class="asklist" id="rpList"></div>
+        <div class="center" style="margin-top:6px"><span class="tk" id="rpN">✅ 0 / 4</span></div>
+      </div>
+      <div class="nav"><button class="btn ghost" data-go="start">◀ Back</button><button class="btn green" data-go="l2">Level 2 ▶</button></div>
+    </div>
+  </section>
+
+  <!-- LEVEL 2: Give the presents -->
+  <section class="screen" data-s="l2">
+    <div class="card">
+      <span class="level-tag">LEVEL 2</span>
+      <h2 class="title">Give the presents! 🎁</h2>
+      <div class="goal">Give a present to a friend. Say it! <button class="rub">RU</button><div class="ru">Вручи подарок другу. Скажи: «Happy New Year, Grandad! This is for you!» Друг спросит, что это. Ответь: «It's a book! You like reading!» Учитель нажимает ✅ после каждой фразы.</div></div>
+      <div class="example">Example: Happy New Year, Grandad! This is for you! — Thank you! What is it? — It's a book! You like reading!<small>Пример диалога</small></div>
+      <div class="game"><div class="gtag">🎮 GAME</div>
+        <div class="prog" id="gpProg"></div>
+        <div class="gpstage" id="gpStage"></div>
+        <div class="frames" id="gpFrames"></div>
+        <div class="talk" id="gpTalk"></div>
+        <div class="center"><button class="btn small ghost" data-help="gpHelp">💡 Help</button></div>
+        <div class="help" id="gpHelp"><div class="q-big" id="gpHelpTxt"></div></div>
+        <div class="center" id="gpCheck" style="margin-top:8px"><button class="btn green" id="gpYes">✅</button> <button class="btn pink" id="gpNo">🔁</button></div>
+        <div class="center"><button class="btn green" id="gpNext" style="display:none">Next ▶</button></div>
+        <div class="note">👩‍🏫 Tap ✅ after each phrase. <button class="rub">RU</button><div class="ru">Учитель: ученик сказал фразу правильно — ✅, с ошибкой — 🔁 (пусть повторит). Новые слова: scarf (шарф), headphones (наушники), colour pencils (цветные карандаши), mug (кружка).</div></div>
+        <div class="result" id="gpRes"></div>
+      </div>
+      <div class="nav"><button class="btn ghost" data-go="l1">◀ Back</button><button class="btn green" data-go="l3">Level 3 ▶</button></div>
+    </div>
+  </section>
+
+  <!-- LEVEL 3: Look and remember -->
+  <section class="screen" data-s="l3">
+    <div class="card">
+      <span class="level-tag">LEVEL 3</span>
+      <h2 class="title">Look and remember! 👀</h2>
+      <div class="goal">Look at the room and remember it. Then answer Zip: Where's the cat? <button class="rub">RU</button><div class="ru">1) Нажми «Look!». 2) 10 секунд смотри и запоминай, где кошка, мяч, мишка. 3) Комната закроется, и Зип спросит: «Where's the cat?» Ответь по памяти: «It's on the sofa!» Это игра на память и на предлоги.</div></div>
+      <div class="example">Example: Where's the 🎁? — It's under the 🎄!<small>Пример ответа</small></div>
+      <div class="game"><div class="gtag">🎮 GAME</div>
+        <div class="prog" id="m1Prog"></div>
+        <div class="tbar" id="m1Bar"><i></i></div>
+        <div class="room7" id="m1Room"></div>
+        <div class="center" id="m1StartBox"><button class="btn green" id="m1Go">👀 Look! (10 seconds)</button></div>
+        <div class="qcard" id="m1Q"></div>
+        <div class="frames" id="m1Frames"></div>
+        <div class="center"><button class="btn small ghost" data-help="m1Help">💡 Help</button> <button class="btn small blue" id="m1Peek">👀 Look again</button></div>
+        <div class="help" id="m1Help"><div class="q-big" id="m1HelpTxt"></div></div>
+        <div class="talk" id="m1Talk"></div>
+        <div class="center" id="m1Check" style="margin-top:8px"><button class="btn green" id="m1Yes">✅ Right!</button> <button class="btn pink" id="m1No">🔁 Again</button></div>
+        <div class="note">👩‍🏫 Tap ✅ or 🔁. <button class="rub">RU</button><div class="ru">Учитель: правильно — ✅, ошибка — 🔁 (ученик пробует ещё раз). «Look again» — показать комнату на 3 секунды. Раунд 2 — предлоги next to / behind: если их ещё не проходили в школе, нажмите «Skip».</div></div>
+        <div class="center" id="m1R2" style="display:none;margin-top:8px"><div class="example" style="max-width:520px;margin:0 auto 8px">Round 2: next to ↔️ · behind 🙈<small>Раунд 2: рядом с · за (позади)</small></div><button class="btn green" id="m1R2Go">▶ Round 2</button> <button class="btn small ghost" id="m1Skip">Skip ⏭</button></div>
+        <div class="result" id="m1Res"></div>
+      </div>
+      <div class="nav"><button class="btn ghost" data-go="l2">◀ Back</button><button class="btn green" data-go="l4">Level 4 ▶</button></div>
+    </div>
+  </section>
+
+  <!-- LEVEL 4: My New Year -->
+  <section class="screen" data-s="l4">
+    <div class="card">
+      <span class="level-tag">LEVEL 4</span>
+      <h2 class="title">My New Year 🎄</h2>
+      <div class="goal">Tell Zip about your New Year. Look at the picture and finish the sentence. <button class="rub">RU</button><div class="ru">Расскажи Зипу о своём Новом годе: по одному предложению на каждую картинку. Учитель отмечает ✅. Потом попробуй рассказать всё ещё раз — без подсказок!</div></div>
+      <div class="example">Example: We've got a New Year tree. It's big and green.<small>Пример</small></div>
+      <div class="game"><div class="gtag">🎮 TALK</div>
+        <div class="asklist" id="nyList"></div>
+        <div class="center" style="margin-top:8px"><button class="btn small blue" id="nyHide">🙈 No help! Say it again</button> <button class="btn small ghost" data-help="nyHelp">💡 Help</button></div>
+        <div class="help" id="nyHelp"><div id="nyHelpTxt"></div></div>
+        <div class="talk" id="nyTalk"></div>
+        <div class="result" id="nyRes"></div>
+      </div>
+      <div class="nav"><button class="btn ghost" data-go="l3">◀ Back</button><button class="btn green" data-go="final">Finish ▶</button></div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="screen" data-s="final">
+    <div class="card center">
+      <span class="level-tag">MISSION COMPLETE</span>
+      <h2 class="title">Happy New Year, Agent!</h2>
+      <div class="robo big" id="finRob">🎆</div>
+      <div class="center"><button class="btn pink" id="danceBtn">🎆 Fireworks!</button></div>
+      <div style="margin:14px 0 10px"><div class="badge"><div class="b1">PARTY STAR</div><div class="b2">Agent</div><div class="b3"><span class="zipmini" style="display:inline-block;width:1em;vertical-align:middle"></span>🎄</div><div class="b1">LEVEL 7</div></div></div>
+      <div class="bigstars" id="fBig"></div>
+      <div style="font:800 22px 'Baloo 2',sans-serif">⭐ <span id="fStars">0</span> / <span id="fMax">0</span></div>
+      <div class="lvstars" id="fBest"></div>
+      <div class="goal" style="text-align:left;margin-top:12px">What can you say now? Tap a card. Say it! <button class="rub">RU</button><div class="ru">Что ты теперь умеешь говорить? Нажми на карточку и скажи фразу!</div></div>
+      <div class="cans">
+        <button class="can" data-t="My party is on Saturday at five o'clock. Please come!">📩 My party is on Saturday at five o'clock. Please come!</button>
+        <button class="can" data-t="This is for you! Oh, thank you! I love it!">🎁 This is for you! — Thank you! I love it!</button>
+        <button class="can" data-t="Happy New Year!">🎄 Happy New Year!</button>
+      </div>
+      <div class="zipbox" style="max-width:600px;margin:10px auto">
+        <div class="zip zip-wave blink"></div>
+        <div class="bubble">Thank you, Agent! Happy New Year! Bye-bye! <button class="say" data-say="Thank you, Agent! Happy New Year! Bye-bye!">🔊</button></div>
+      </div>
+      <div class="nav"><button class="btn ghost" data-go="l4">◀ Back</button><button class="btn pink" id="partyBtn">🎉 Party!</button><button class="btn" data-go="extra">➕ Extra</button></div>
+    </div>
+  </section>
+
+  <!-- EXTRA -->
+  <section class="screen" data-s="extra">
+    <div class="card">
+      <span class="level-tag" style="background:#ff9a2e">EXTRA</span>
+      <h2 class="title">More talking games</h2>
+      <div class="note">If you have time: 3–5 minutes for a game. <button class="rub">RU</button><div class="ru">Если осталось время. Каждая игра — 3–5 минут, говорит ученик.</div></div>
+      <div class="xtabs"><button class="xtab on" data-x="2">🏆 Zip vs Agent</button><button class="xtab" data-x="0">🎡 Spin it!</button><button class="xtab" data-x="1">🤔 This or that</button></div>
+
+      <div class="xp on" data-x="2">
+        <h3 class="xh">Zip vs Agent 🏆</h3>
+        <div class="goal">Choose a box. Answer! Right — points for you. Wrong — points for Zip! <button class="rub">RU</button><div class="ru">Выбери клетку: тема и очки (1, 2 или 3). Ответишь правильно — очки тебе, ошибёшься — очки Зипу.</div></div>
+        <div class="score"><div>🕵️ Agent: <span id="b3A">0</span></div><div><span class="zipmini" style="display:inline-block;width:1em;vertical-align:middle"></span> Zip: <span id="b3Z">0</span></div></div>
+        <div class="board" id="b3Board"></div>
+        <div class="qbox" id="b3Q"></div>
+        <div class="note">👩‍🏫 Tap ✅ or ❌. <button class="rub">RU</button><div class="ru">Учитель: ученик ответил правильно — ✅ (очки ученику), неправильно — ❌ (очки Зипу). 💡 показывает правильный ответ.</div></div>
+        <div class="center" id="b3Win" style="font:800 24px 'Baloo 2'"></div>
+      </div>
+
+      <div class="xp" data-x="0">
+        <h3 class="xh">Spin it! 🎡</h3>
+        <div class="goal">Spin! Where is Zip? What's he doing? Say it! <button class="rub">RU</button><div class="ru">Нажми «Spin!». Выпадет комната и что Зип там делает. Скажи фразу: «Zip is sleeping in the bedroom.»</div></div>
+        <div class="reels"><div class="reel" id="spA"><span>❓</span></div><div class="reel" id="spB"><span>❓</span></div></div>
+        <div class="frames" id="spFrames"><div class="frame">🗣️ Zip is …ing in the …!</div></div>
+        <div class="center"><button class="btn pink" id="spGo">🎡 Spin!</button> <button class="btn small ghost" data-help="spHelp">💡 Help</button></div>
+        <div class="help" id="spHelp"><div class="q-big" id="spHelpTxt">Spin first!</div></div>
+        <div class="center"><span class="tk" id="spN">🗣️ 0</span></div>
+      </div>
+
+      <div class="xp" data-x="1">
+        <h3 class="xh">This or that? 🤔</h3>
+        <div class="goal">What do you like? Choose and say it! Then ask your teacher. <button class="rub">RU</button><div class="ru">Выбери, что тебе больше нравится, и скажи: «I like chocolate.» Потом спроси учителя: «Do you like chocolate?»</div></div>
+        <div class="prog" id="ttProg"></div>
+        <div class="ttpair" id="ttPair"></div>
+        <div class="frames" id="ttFrames"></div>
+        <div class="center" style="margin-top:6px"><button class="btn small ghost" data-help="ttHelp">💡 Help</button> <button class="btn" id="ttNext">Next ▶</button></div>
+        <div class="help" id="ttHelp"><div id="ttHelpTxt"></div></div>
+      </div>
+      <div class="nav"><button class="btn ghost" data-go="final">◀ Back</button></div>
+    </div>
+  </section>
+
+  <!-- HOMEWORK -->
+  <section class="screen" data-s="hw">
+    <div class="card">
+      <span class="level-tag" style="background:#1b1f4b">HOMEWORK</span>
+      <h2 class="title">🕵️ Secret missions</h2>
+      <h3 style="font-size:22px;margin:8px 0">Watch and write 🎬✍️</h3>
+      <div class="goal">Watch a New Year cartoon in English (10–15 minutes). Write 5 phrases from it in your notebook. Send a photo to your teacher! <button class="rub">RU</button><div class="ru">Посмотри новогодний мультик на английском (10–15 минут). Выпиши в тетрадь 5 любых фраз, которые услышишь или увидишь в субтитрах. Сфотографируй страницу и пришли учителю. На уроке расскажешь, что понравилось!</div></div>
+      <div class="example">🎄 Choose one:<small>Выбери один (найди на YouTube или в онлайн-кинотеатре по названию)</small>
+        <div class="rrow">⛄ Olaf's Frozen Adventure <small>(Холодное сердце: Олаф — 21 мин, смотри 10–15 мин)</small></div>
+        <div class="rrow">🎅 The Grinch (2018) <small>(Гринч — смотри первые 15 мин)</small></div>
+        <div class="rrow">🐶 Bluey — Verandah Santa <small>(Блуи — 7 мин, можно 2 серии)</small></div>
+      </div>
+      <div class="example" style="background:#fffbea;border-color:#ffe08a;color:#6b4e00">Example: Merry Christmas! · Look at the snow! · I've got a present!<small>Пример фраз</small></div>
+      <div class="example" style="background:#ecffef;border-color:#7fdc8a;color:#1d6b33">📓 5 phrases → 📸 photo → 📩 send!<small>5 фраз в тетрадь → фото → отправь учителю</small></div>
+      <div class="nav" style="justify-content:flex-end"><button class="btn pink" id="hwDone">🎉 Done!</button></div>
+    </div>
+  </section>
+</div>
+
+<div id="tmr" title="Время на этом экране / всего. Двойное нажатие — сбросить перед уроком">
+  <svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" id="tmrFg" cx="20" cy="20" r="16" stroke-dasharray="100.5" stroke-dashoffset="100.5"/></svg>
+  <div><div id="tmrStep">0:00 / 1 мин</div><div class="t2" id="tmrAll">всего 0:00 / 45</div></div>
+</div>
+
+<script>
+{
+/* ---------- Zip ---------- */
+function zipSVG(o){o=o||{};const B=o.body||"#5fd38d",L=o.belly||"#8ce6ae",D=o.dark||"#2fa866",A=o.acc||"";return `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;overflow:visible">
+<line x1="80" y1="40" x2="66" y2="8" stroke="${D}" stroke-width="6" stroke-linecap="round"/><line x1="120" y1="40" x2="134" y2="8" stroke="${D}" stroke-width="6" stroke-linecap="round"/>
+<circle cx="66" cy="8" r="9" fill="#ffc93c"/><circle cx="134" cy="8" r="9" fill="#ff6fa5"/>
+<g class="arm-l"><path d="M48 120 Q20 130 18 160" stroke="${B}" stroke-width="14" fill="none" stroke-linecap="round"/></g>
+<g class="arm-r"><path d="M152 120 Q182 100 186 74" stroke="${B}" stroke-width="14" fill="none" stroke-linecap="round"/></g>
+<ellipse cx="100" cy="125" rx="58" ry="70" fill="${B}"/><ellipse cx="100" cy="150" rx="34" ry="36" fill="${L}"/>
+<rect x="66" y="188" width="18" height="26" rx="9" fill="${D}"/><rect x="116" y="188" width="18" height="26" rx="9" fill="${D}"/>
+<g class="eye"><ellipse cx="70" cy="92" rx="15" ry="17" fill="#fff"/><circle cx="73" cy="95" r="7" fill="#1f2340"/><circle cx="76" cy="91" r="2.5" fill="#fff"/></g>
+<g class="eye"><ellipse cx="100" cy="78" rx="17" ry="19" fill="#fff"/><circle cx="103" cy="82" r="8" fill="#1f2340"/><circle cx="106" cy="77" r="2.8" fill="#fff"/></g>
+<g class="eye"><ellipse cx="130" cy="92" rx="15" ry="17" fill="#fff"/><circle cx="133" cy="95" r="7" fill="#1f2340"/><circle cx="136" cy="91" r="2.5" fill="#fff"/></g>
+<path d="M78 122 Q100 142 122 122" stroke="#1f2340" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="62" cy="120" r="7" fill="#ff9fc2" opacity=".7"/><circle cx="138" cy="120" r="7" fill="#ff9fc2" opacity=".7"/>${acc(A)}</svg>`;}
+function acc(A){let s='';
+  if(A.includes('lashes'))s+='<path d="M58 72 l-6 -8 M70 70 l0 -9 M82 72 l6 -8 M118 72 l-6 -8 M130 70 l0 -9 M142 72 l6 -8" stroke="#1f2340" stroke-width="3" stroke-linecap="round"/>';
+  if(A.includes('bow'))s+='<path d="M80 50 L100 60 L80 70 Z M120 50 L100 60 L120 70 Z" fill="#ff3d8b"/><circle cx="100" cy="60" r="6" fill="#ff3d8b"/>';
+  if(A.includes('moustache'))s+='<path d="M76 116 Q88 106 100 114 Q112 106 124 116 Q112 112 100 118 Q88 112 76 116 Z" fill="'+(A.includes('white')?'#f4f4f4':'#5a3a1a')+'" stroke="#1f2340" stroke-width="1.5"/>';
+  if(A.includes('glasses'))s+='<g fill="none" stroke="#1f2340" stroke-width="4"><circle cx="70" cy="92" r="19"/><circle cx="130" cy="92" r="19"/><path d="M89 90 Q100 84 111 90"/></g>';
+  if(A.includes('tie'))s+='<path d="M82 136 L100 145 L82 154 Z M118 136 L100 145 L118 154 Z" fill="#ffc93c" stroke="#1f2340" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="145" r="5" fill="#ffb000" stroke="#1f2340" stroke-width="2"/>';
+  if(A.includes('beard'))s+='<path d="M72 130 Q100 175 128 130 Q118 150 100 152 Q82 150 72 130 Z" fill="#f4f4f4"/>';
+  return s;}
+const PEOPLE={Zip:{s:46,c:70},Mum:{body:'#b08bff',belly:'#d9c9ff',dark:'#7a5be0',acc:'lashes bow',s:60,c:90},Dad:{body:'#4fb3f0',belly:'#a8e3ff',dark:'#2a86c4',acc:'moustache tie',s:70,c:104},
+  Pip:{body:'#ff9cc6',belly:'#ffd6e7',dark:'#e0558f',acc:'bow lashes',s:36,c:54},Grandpa:{body:'#a9b8b0',belly:'#dde6e0',dark:'#6f8a7a',acc:'glasses beard white',s:56,c:84}};
+document.querySelectorAll('.zip,.zipmini').forEach(z=>z.innerHTML=zipSVG());
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/"/g,'&quot;');
+{const s=$('stars-bg');let h='';for(let i=0;i<90;i++){h+=`<circle cx="${Math.random()*100}%" cy="${Math.random()*100}%" r="${Math.random()*1.6+.4}" fill="#fff" opacity="${Math.random()*.7+.2}"/>`;}s.innerHTML=h;}
+
+/* ---------- speech ---------- */
+let voice=null,voiceChoice='auto';
+try{voiceChoice=localStorage.getItem('zipVoice')||'auto';}catch(e){}
+function scoreVoice(v){if(!/^en/i.test(v.lang))return -1;let s=0;const n=v.name;
+  if(/natural|neural|online/i.test(n))s+=50;if(/premium|enhanced/i.test(n))s+=40;if(/google/i.test(n))s+=30;
+  if(/samantha|ava|allison|aria|jenny|serena|karen|daniel|moira|tessa|zira/i.test(n))s+=15;
+  if(/en[-_]US/i.test(v.lang))s+=6;else if(/en[-_]GB/i.test(v.lang))s+=5;
+  if(/compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|wobble|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy/i.test(n))s-=60;return s;}
+function voices(){try{return speechSynthesis.getVoices().filter(v=>scoreVoice(v)>=0).sort((a,b)=>scoreVoice(b)-scoreVoice(a));}catch(e){return[];}}
+function pickVoice(){const l=voices();voice=(voiceChoice!=='auto'&&l.find(v=>v.name===voiceChoice))||l[0]||null;
+  const sel=$('voiceSel');sel.innerHTML='<option value="auto">🔊 Voice: best</option>'+l.slice(0,25).map(v=>`<option value="${esc(v.name)}">${v.name}</option>`).join('');
+  sel.value=[...sel.options].some(o=>o.value===voiceChoice)?voiceChoice:'auto';}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
+$('voiceSel').addEventListener('change',e=>{voiceChoice=e.target.value;try{localStorage.setItem('zipVoice',voiceChoice);}catch(_){}pickVoice();say('Hello! I am Zip.');});
+let zipMute=false;try{zipMute=localStorage.getItem('zipMute')==='1';}catch(e){}
+let lastSpeakTap=0;document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');lastSpeakTap=(b&&b.textContent.includes('🔊'))?Date.now():0;},true);
+function muteDraw(){const m=document.getElementById('muteBtn');if(m){m.textContent=zipMute?'🔇 Sound: off':'🔈 Sound: on';m.classList.toggle('muted',zipMute);}}
+document.addEventListener('click',e=>{if(!e.target.closest('#muteBtn'))return;zipMute=!zipMute;try{localStorage.setItem('zipMute',zipMute?'1':'0');}catch(_){}muteDraw();if(zipMute)try{speechSynthesis.cancel();}catch(_){}});
+setTimeout(muteDraw,0);
+const zipBoot=Date.now();let zipActed=false;document.addEventListener('pointerdown',()=>{zipActed=true;},true);
+function say(t){if(!zipActed&&Date.now()-zipBoot<2000)return;/* hidden levels set themselves up on load: stay quiet */if(zipMute&&Date.now()-lastSpeakTap>1500)return;try{const S=speechSynthesis;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'en-US';u.rate=.88;if(voice)u.voice=voice;window.__zipU=u;S.speak(u);S.resume();}catch(e){}}
+
+/* ---------- helpers ---------- */
+const zipLine=t=>`<div class="line"><span class="who zipw">👽 Zip</span> ${t}</div>`;
+const youLine=t=>`<div class="line"><span class="who you">🗣️ You</span> ${t}</div>`;
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+function confetti(){const cols=['#ffc93c','#5fd38d','#ff6fa5','#5ec8ff','#8b7bff'];
+  for(let i=0;i<80;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%5];
+    c.style.animationDuration=(1.8+Math.random()*1.8)+'s';c.style.animationDelay=(Math.random()*.6)+'s';c.style.borderRadius=Math.random()<.5?'50%':'2px';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}}
+function starFly(el){const tg=document.querySelector('.screen.active [data-lvstar]')||document.querySelector('.starcount');const t=tg.getBoundingClientRect();setTimeout(()=>{tg.classList.remove('bump');void tg.offsetWidth;tg.classList.add('bump');},800);const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+  const s=document.createElement('div');s.className='starfly';s.textContent='⭐';const x=r.left+r.width/2-16,y=r.top+r.height/2-16;
+  s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',(t.left-x)+'px');s.style.setProperty('--dy',(t.top-y)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1200);}
+const store={get(k){try{return JSON.parse(localStorage.getItem('susanna:l7:'+k));}catch(e){return null;}},set(k,v){try{localStorage.setItem('susanna:l7:'+k,JSON.stringify(v));}catch(e){}}};
+
+/* ---------- scoring: a star only for a right answer on the first try ---------- */
+const LV={l1:{n:"Zip's letter",e:'📩',c:'#2fbf62',max:5},l2:{n:"Give the presents",e:'🎁',c:'#ff6fa5',max:6},
+  l3:{n:"Look and remember",e:'👀',c:'#ffb020',max:6},l4:{n:"My New Year",e:'🎄',c:'#8b7bff',max:6}};
+const LESSON=['l1','l2','l3','l4'];
+const R={};
+function resetScore(k){R[k]={items:[],stars:0,tries:{}};}
+Object.keys(LV).forEach(resetScore);
+/* call on every answer; returns true if this answer is right */
+function answer(k,i,prompt,given,right,el){
+  const r=R[k];const ok=given===right;
+  if(!r.items[i]){r.items[i]={prompt,given,right,ok};if(ok){r.stars++;starFly(el);}}
+  updateStars();return ok;}
+function updateStars(){const s=LESSON.reduce((a,k)=>a+R[k].stars,0);$('stars').textContent=s;
+  document.querySelectorAll('[data-lvstar]').forEach(e=>{const k=e.dataset.lvstar;e.textContent='⭐ '+R[k].stars+' / '+LV[k].max;});
+  const best=LESSON.reduce((a,k)=>a+(store.get(k)||0),0);renderMap();}
+$('starsMax').textContent=LESSON.reduce((a,k)=>a+LV[k].max,0);
+function showResult(k,boxId,again,extra){
+  const r=R[k],max=LV[k].max;const prev=store.get(k)||0;if(r.stars>prev)store.set(k,r.stars);
+  const best=Math.max(prev,r.stars);const pct=r.stars/max;const big=pct>=.9?'⭐⭐⭐':pct>=.6?'⭐⭐':'⭐';
+  const list=r.items.filter(Boolean).map(x=>`<div class="rl"><span class="ic">${x.ok?'✅':'❌'}</span><div>${x.prompt}<small>${x.ok?'Your answer: '+x.given:'Your answer: '+x.given+' → Right: '+x.right}</small></div></div>`).join('');
+  const box=$(boxId);box.innerHTML=`<h3>${r.stars===max?'Super, Agent! 🎉':'Well done!'}</h3><div class="bigstars">${big}</div>
+    <div class="lvstars">⭐ ${r.stars} / ${max} · Your best: ${best} / ${max}</div>${extra||''}
+    <div class="center"><button class="rub">RU</button></div><div class="ru center">Звёзды: ${r.stars} из ${max}. Твой лучший результат: ${best} из ${max}. ✅ — правильно с первого раза, ❌ — была ошибка.</div>
+    <div class="rlist">${list}</div><div class="center"><button class="btn pink">🔁 Try again</button></div>`;
+  box.classList.add('show');box.querySelector('.btn.pink').onclick=()=>{box.classList.remove('show');again();window.scrollTo({top:0,behavior:'smooth'});};
+  if(r.stars===max)confetti();renderMap();setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),250);}
+function prog(id,n,cur,k){$(id).innerHTML=Array.from({length:n},(_,i)=>{const it=R[k].items[i];return `<span class="pd${it?(it.ok?' good':' bad'):''}${i===cur?' cur':''}"></span>`;}).join('');}
+
+/* ---------- navigation (each screen has its own link: #map, #l1 …) ---------- */
+const SCREENS=['warm','start','map','l1','l2','l3','l4','final','extra','hw'];
+let cur='start',sStart=Date.now(),tStart=Date.now();
+function go(s,push){if(!SCREENS.includes(s))s='start';if(s!==cur){cur=s;sStart=Date.now();}
+  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.dataset.s===s));
+  if(push!==false){try{history.replaceState(null,'','#'+s);}catch(e){location.hash=s;}}
+  if(ORDER.includes(s))lastLesson=s;dotsUpd();
+  if(s==='final')showFinal();if(s==='map')renderMap();
+  window.scrollTo({top:0});tick();}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1),false));
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return;}
+  const sb=e.target.closest('[data-say]');if(sb)say(sb.dataset.say);
+  const hb=e.target.closest('[data-help]');if(hb){const bx=$(hb.dataset.help);bx.classList.toggle('show');if(bx.classList.contains('show')){const r=bx.getBoundingClientRect();if(r.top<0||r.top>innerHeight-80)bx.scrollIntoView({behavior:'smooth',block:'start'});}}
+  const hp=e.target.closest('.hwtab,[data-hwp]');if(hp)hwShow(+(hp.dataset.hwp??hp.dataset.p));});
+const ruT=$('ruToggle');ruT.onclick=()=>{document.body.classList.toggle('ru-all');ruT.classList.toggle('on');};
+document.addEventListener('click',e=>{const b=e.target.closest('.rub');if(!b)return;const box=b.closest('.goal,.help,.wordcard,.result');if(box)box.classList.toggle('open');});
+const ORDER=['warm','start','l1','l2','l3','l4','final'];let lastLesson='start';
+$('dots').innerHTML=ORDER.map((s,i)=>`<button class="dot" data-go="${s}" aria-label="Step ${i+1}"></button>`).join('');
+function dotsUpd(){const n=ORDER.indexOf(lastLesson);[...$('dots').children].forEach((d,i)=>d.className='dot'+(i<n?' done':'')+(ORDER[i]===cur?' on':''));}
+$('mapBack').onclick=()=>go(lastLesson);
+
+/* ---------- map ---------- */
+const MAPL=[['l1','LEVEL 1'],['l2','LEVEL 2'],['l3','LEVEL 3'],['l4','LEVEL 4']];
+function renderMap(){const n=MAPL.length;$('map').innerHTML='<div class="orb"></div><div class="sun">'+zipSVG()+'Zip&#39;s party</div>'+MAPL.map(([k,t],idx)=>{const a=(idx/n)*2*Math.PI-Math.PI/2,x=50+37*Math.cos(a),y=50+37*Math.sin(a),pos=`style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%"`;
+  if(k==='brk')return `<button class="planet" ${pos} data-go="brk"><span class="ball" style="background:#ffc93c"><span class="p-emo">🎭</span></span><span class="p-lv">${t}</span><span class="p-t">Act it out!</span></button>`;
+  const b=store.get(k);return `<button class="planet" ${pos} data-go="${k}"><span class="ball" style="background:${LV[k].c}"><span class="p-emo">${LV[k].e}</span></span><span class="p-lv">${t}</span><span class="p-t">${LV[k].n}</span><span class="p-best">⭐ ${b!=null?b:0}/${LV[k].max}</span></button>`;}).join('');}
+$('resetAll').onclick=()=>{LESSON.forEach(k=>{resetScore(k);});ltStart();gpStart();m1Start();nyStart();b3Start();updateStars();say("Let's play again!");};
+
+/* ---------- tiny scene: items [emoji, x%, y%(bottom), size, z] ---------- */
+function sc7(items){return items.map(([e,x,y,s,z])=>`<span class="o7" style="left:${x}%;top:${y}%;font-size:${s}px;z-index:${z||4}">${e}</span>`).join('');}
+
+/* ---------- START: lights on ---------- */
+$('zipP').innerHTML=zipSVG();
+const CHAT=[{z:'Hello, Agent! My New Year party is today!',y:'Wow! Great!'},{z:'But look at my room! Oh no! Can you help me, please?',y:'Yes, I can!'},{z:"Thank you! Let's go!",y:null}];
+let chi=0;
+function chatStep(){const c=CHAT[chi];$('chatTalk').innerHTML+=zipLine(`${c.z} <button class="say" data-say="${esc(c.z)}">🔊</button>`);say(c.z);
+  $('chatBtns').innerHTML=c.y?`<div class="note">Answer Zip. Then tap: <button class="rub">RU</button><div class="ru">Ответь Зипу и нажми:</div></div><button class="btn pink" id="chatY">🗣️ Next ▶</button> <button class="btn small ghost" id="chatH">💡</button><div class="hintc" id="chatHint" style="display:none">${c.y}</div>`:'';
+  if(c.y){$('chatH').onclick=()=>{$('chatHint').style.display='';};$('chatY').onclick=()=>{chi++;chatStep();};}
+  else{$('startBtn').style.visibility='visible';confetti();}}
+$('lightBtn').onclick=()=>{$('partySt').classList.add('on');$('lightTask').style.display='none';chi=0;$('chatTalk').innerHTML='';setTimeout(chatStep,500);};
+
+/* ---------- LEVEL 1: A letter from Zip (reading + new phrases) ---------- */
+const NW={'on Saturday':'в субботу',"at five o'clock":'в пять часов','at my house':'у меня дома',"We've got":'у нас есть','orange juice':'апельсиновый сок','bring':'принеси','favourite':'любимый','Please come!':'Пожалуйста, приходи!','Love,':'С любовью,'};
+const LT=["Dear Agent,","My New Year party is [on Saturday] [at five o'clock].","It's [at my house]. There's a big tree in the living room.","[We've got] pizza, cake and [orange juice].","We can sing, dance and play games.","Please [bring] your [favourite] game!","[Please come!]","[Love,] Zip 👽"];
+$('ltText').innerHTML=LT.map(l=>`<div>${l.replace(/\[(.+?)\]/g,(m,w)=>`<span class="nw" data-ru="${esc(NW[w])}">${w}</span>`)}</div>`).join('').replace('👽',`<span class="zipmini" style="display:inline-block;width:1.1em;vertical-align:middle">${zipSVG()}</span>`);
+$('ltText').addEventListener('click',e=>{const w=e.target.closest('.nw');if(!w)return;w.classList.toggle('open');});
+$('ltListen').onclick=()=>say(LT.join(' ').replace(/[\[\]👽]/g,''));
+const LQ=[{q:'When is the party?',a:"On Saturday at five o'clock.",ru:'Когда праздник? — В субботу в пять часов.'},{q:'Where is the party?',a:"At Zip's house.",ru:'Где праздник? — У Зипа дома.'},
+  {q:'What food have they got?',a:'Pizza, cake and orange juice.',ru:'Какая у них еда? — Пицца, торт и апельсиновый сок.'},{q:'What can they do at the party?',a:'They can sing, dance and play games.',ru:'Что они могут делать на празднике? — Петь, танцевать и играть.'},
+  {q:'What can you bring?',a:'I can bring my favourite game.',ru:'Что ты можешь принести? — Свою любимую игру.'}];
+let lti=0;
+function ltStart(){resetScore('l1');lti=0;$('ltRes').classList.remove('show');$('ltReply').style.display='none';ltShow();}
+function ltShow(){const q=LQ[lti];$('ltQ').innerHTML=`${q.q} <button class="say" data-say="${esc(q.q)}">🔊</button>`;$('ltHelpTxt').innerHTML=`${q.a}<br><small>${q.ru}</small>`;$('ltHelp').classList.remove('show');$('ltTalk').innerHTML='';$('ltCheck').style.display='';prog('ltProg',LQ.length,lti,'l1');}
+$('ltYes').onclick=()=>{const q=LQ[lti];answer('l1',lti,q.q,'✅','✅',$('ltYes'));$('ltCheck').style.display='none';$('ltTalk').innerHTML=zipLine(`<span class="ok">Yes! ${q.a}</span>`);say('Yes! '+q.a);
+  setTimeout(()=>{lti++;if(lti<LQ.length)ltShow();else{prog('ltProg',LQ.length,-1,'l1');$('ltQ').innerHTML='🎉';$('ltTalk').innerHTML='';$('ltReply').style.display='';showResult('l1','ltRes',ltStart);}},1800);};
+$('ltNo').onclick=()=>{const q=LQ[lti];answer('l1',lti,q.q,'🔁','✅',$('ltNo'));prog('ltProg',LQ.length,lti,'l1');$('ltTalk').innerHTML=zipLine('Hmm… Read the letter again! 📩');say('Read the letter again!');};
+const RP=['Dear Zip, thank you for the letter!','Yes, I can come! 🎉','I can bring … 🎁','See you on Saturday! 👋'];const rpDone=new Set();
+function rpDraw(){$('rpList').innerHTML=RP.map((r,i)=>`<div class="askchip${rpDone.has(i)?' done':''}" data-i="${i}">🗣️ ${r}${rpDone.has(i)?' ✅':''}</div>`).join('');$('rpN').textContent=`✅ ${rpDone.size} / 4`;}
+$('rpList').onclick=e=>{const b=e.target.closest('.askchip');if(!b)return;const i=+b.dataset.i;if(rpDone.has(i))rpDone.delete(i);else{rpDone.add(i);if(rpDone.size===4){confetti();say('Thank you, Agent! See you on Saturday!');}}rpDraw();};
+rpDraw();
+
+/* ---------- LEVEL 2: Give the presents (dialogue, new words) ---------- */
+const GP=[{n:'Grandad',p:'👴',e:'📕',it:'a book',why:'You like reading!',re:'What a nice book! I love it!'},
+  {n:'Mum',p:'👩',e:'☕',it:'a mug',why:'You like tea!',re:'Oh, it\'s beautiful! Thank you!'},
+  {n:'Sally',p:'👧',e:'🎧',it:'headphones',why:'You like music!',re:'Wow! Cool! Thank you!'},
+  {n:'Dad',p:'👨',e:'🧣',it:'a scarf',why:"It's cold!",re:"Thank you! It's very nice!"},
+  {n:'Lily',p:'👧🏼',e:'🖍️',it:'colour pencils',why:'You like drawing!',re:'Yes! I love drawing! Thank you!'},
+  {n:'Tom',p:'👦',e:'⚽',it:'a ball',why:'You like football!',re:"Great! Let's play!"}];
+let gpi=0,gps=0,gpOk=true;
+function gpStart(){resetScore('l2');gpi=0;$('gpRes').classList.remove('show');gpShow();}
+function gpLines(g){const it=g.it.startsWith('a ')?`It's ${g.it}!`:`They're ${g.it}!`;return [`Happy New Year, ${g.n}! This is for you!`,`${it} ${g.why}`];}
+function gpShow(){const g=GP[gpi];gps=0;gpOk=true;$('gpNext').style.display='none';$('gpCheck').style.display='';
+  $('gpStage').innerHTML=`<div class="gpf">${g.p}<b>${g.n}</b></div><div class="gpg" id="gpGift">🎁<small>${g.e}</small></div>`;
+  $('gpTalk').innerHTML='';gpFrame();prog('gpProg',GP.length,gpi,'l2');}
+function gpFrame(){const g=GP[gpi];const L=gpLines(g);
+  const fr=[`🗣️ Happy New Year, ${g.p}! This is for you!`,`🗣️ ${g.it.startsWith('a ')?"It's a":"They're"} ${g.e}! ${g.why.replace(/(reading|tea|music|drawing|football)/,'…')}`];
+  $('gpFrames').innerHTML=`<div class="frame">${fr[gps]}</div>`;$('gpHelpTxt').innerHTML=`${L[gps]} <button class="say" data-say="${esc(L[gps])}">🔊</button><br><small>${g.it} — ${{'a book':'книга','a mug':'кружка','headphones':'наушники','a scarf':'шарф','colour pencils':'цветные карандаши','a ball':'мяч'}[g.it]}</small>`;$('gpHelp').classList.remove('show');}
+$('gpYes').onclick=()=>{const g=GP[gpi];const L=gpLines(g);
+  if(gps===0){$('gpTalk').innerHTML=youLine(L[0])+`<div class="line"><span class="who zipw" style="background:#fff1dc;color:#8a5a00">${g.p} ${g.n}</span> Oh, thank you! What is it?</div>`;say('Oh, thank you! What is it?');gps=1;gpFrame();}
+  else{answer('l2',gpi,`${g.n}: ${g.it}`,gpOk?'✅':'🔁','✅',$('gpYes'));$('gpGift').innerHTML=`${g.e}<small>${g.it}</small>`;
+    $('gpTalk').innerHTML+=youLine(L[1])+`<div class="line"><span class="who zipw" style="background:#fff1dc;color:#8a5a00">${g.p} ${g.n}</span> <span class="ok">${g.re}</span></div>`;say(g.re);confetti();
+    $('gpCheck').style.display='none';$('gpFrames').innerHTML='';$('gpNext').style.display='';$('gpNext').textContent=gpi+1<GP.length?'Next ▶':'Finish ▶';}};
+$('gpNo').onclick=()=>{gpOk=false;$('gpHelp').classList.add('show');say('Say it again, please!');};
+$('gpNext').onclick=()=>{gpi++;if(gpi<GP.length)gpShow();else{$('gpNext').style.display='none';prog('gpProg',GP.length,-1,'l2');showResult('l2','gpRes',gpStart);}};
+
+/* ---------- LEVEL 4: My New Year (connected speech) ---------- */
+const NY=[['🎄',"We've got a … It's …","We've got a New Year tree. It's big and green."],['🔴',"There are … on it.","There are red and gold balls on it."],['👨‍👩‍👧',"I'm at home with …","I'm at home with my mum and dad."],
+ ['🍰',"We've got … and …","We've got cake and pizza."],['🎁',"I want … for New Year.","I want a new phone for New Year."],['🎆',"I like …","I like fireworks and presents!"]];
+const nyDone=new Set();let nyNoHelp=false;
+function nyStart(){resetScore('l4');nyDone.clear();nyNoHelp=false;$('nyRes').classList.remove('show');$('nyHide').textContent='🙈 No help! Say it again';nyDraw();}
+function nyDraw(){$('nyList').innerHTML=NY.map((x,i)=>`<div class="askchip${nyDone.has(i)?' done':''}" data-i="${i}"><span style="font-size:30px">${x[0]}</span> ${nyNoHelp?'':x[1]}${nyDone.has(i)?' ✅':''}</div>`).join('');
+  $('nyHelpTxt').innerHTML=NY.map(x=>`<div class="rrow">${x[0]} ${x[2]}</div>`).join('');}
+$('nyList').onclick=e=>{const b=e.target.closest('.askchip');if(!b)return;const i=+b.dataset.i;if(nyDone.has(i))return;nyDone.add(i);answer('l4',i,NY[i][1],'✅','✅',b);nyDraw();
+  if(nyDone.size===NY.length){$('nyTalk').innerHTML=zipLine('<span class="ok">Wow! What a nice New Year! Now say it again — no help!</span>');say('Wow! What a nice New Year!');showResult('l4','nyRes',nyStart);}};
+$('nyHide').onclick=()=>{nyNoHelp=!nyNoHelp;$('nyHide').textContent=nyNoHelp?'👀 Show help':'🙈 No help! Say it again';nyDraw();};
+
+/* ---------- LEVEL 3: Look and remember (in/on/under, then next to/behind) ---------- */
+const M1=[{room:[['🛋️',22,80,100,5],['🐱',15,66,40,6],['🧺',54,82,76,5],['🧸',54,70,44,3],['🪑',84,84,92,5],['⚽',84,84,30,6]],
+   qs:[{w:'cat',e:'🐱',a:"It's on the sofa.",ru:'Она на диване.'},{w:'teddy',e:'🧸',a:"It's in the basket.",ru:'Он в корзинке.'},{w:'ball',e:'⚽',a:"It's under the chair.",ru:'Он под стулом.'}]},
+  {room:[['🛋️',19,80,100,5],['🐶',12,60,44,2],['🎄',49,82,96,5],['🎁',72,82,44,6],['📦',90,82,62,5],['🧸',90,66,44,2]],
+   qs:[{w:'dog',e:'🐶',a:"It's behind the sofa.",ru:'Она за диваном.'},{w:'present',e:'🎁',a:"It's next to the tree.",ru:'Он рядом с ёлкой.'},{w:'teddy',e:'🧸',a:"It's behind the box.",ru:'Он за коробкой.'}]}];
+let m1r=0,m1q=0,m1i=0,m1t=null,m1Lock=false;
+function m1Start(){resetScore('l3');LV.l3.max=6;$('starsMax').textContent=LESSON.reduce((a,k)=>a+LV[k].max,0);updateStars();m1r=0;m1i=0;$('m1Res').classList.remove('show');m1Round();}
+function m1Round(){m1q=0;clearInterval(m1t);const R=M1[m1r];$('m1Room').innerHTML=sc7(R.room)+'<div class="cover" id="m1Cover"></div>';$('m1Room').classList.remove('hide');
+  $('m1StartBox').style.display='';$('m1R2').style.display='none';$('m1Check').style.display='none';$('m1Peek').style.display='none';$('m1Q').innerHTML='';$('m1Frames').innerHTML='';$('m1Talk').innerHTML='';
+  $('m1Bar').firstChild.style.width='100%';$('m1HelpTxt').innerHTML='';$('m1Help').classList.remove('show');prog('m1Prog',6,m1i,'l3');}
+$('m1Go').onclick=()=>{$('m1StartBox').style.display='none';let t=100;say('Look and remember!');
+  m1t=setInterval(()=>{t-=1;$('m1Bar').firstChild.style.width=t+'%';if(t<=0){clearInterval(m1t);$('m1Room').classList.add('hide');m1Ask();}},100);};
+function m1Ask(){const q=M1[m1r].qs[m1q];const t=`Where's the ${q.w}?`;$('m1Cover').innerHTML=`<b>${q.e}</b>${t} <button class="say" data-say="${esc(t)}">🔊</button>`;say(t);
+  $('m1Frames').innerHTML=`<div class="frame">🗣️ It's ${m1r?'next to / behind':'in / on / under'} the …</div>`;
+  $('m1HelpTxt').innerHTML=`${q.a} — ${q.ru} <button class="say" data-say="${esc(q.a)}">🔊</button>`;$('m1Help').classList.remove('show');
+  $('m1Check').style.display='';$('m1Peek').style.display='';$('m1Talk').innerHTML='';m1Lock=false;prog('m1Prog',LV.l3.max,m1i,'l3');}
+$('m1Peek').onclick=()=>{$('m1Room').classList.remove('hide');setTimeout(()=>$('m1Room').classList.add('hide'),3000);};
+$('m1Yes').onclick=()=>{if(m1Lock)return;m1Lock=true;const q=M1[m1r].qs[m1q];answer('l3',m1i,`Where's the ${q.w}?`,'✅','✅',$('m1Yes'));
+  $('m1Room').classList.remove('hide');$('m1Talk').innerHTML=zipLine(`<span class="ok">Yes! ${q.a}</span>`);say('Yes! '+q.a);$('m1Check').style.display='none';
+  setTimeout(()=>{m1i++;m1q++;if(m1q<3){$('m1Room').classList.add('hide');m1Ask();}
+    else if(m1r===0){$('m1Frames').innerHTML='';$('m1Peek').style.display='none';$('m1R2').style.display='';prog('m1Prog',LV.l3.max,-1,'l3');}
+    else{prog('m1Prog',LV.l3.max,-1,'l3');showResult('l3','m1Res',m1Start);}},1900);};
+$('m1No').onclick=()=>{const q=M1[m1r].qs[m1q];answer('l3',m1i,`Where's the ${q.w}?`,'🔁','✅',$('m1No'));prog('m1Prog',LV.l3.max,m1i,'l3');
+  $('m1Talk').innerHTML=zipLine('Hmm… Try again! You can look again 👀');say('Try again!');};
+$('m1R2Go').onclick=()=>{m1r=1;m1Round();};
+$('m1Skip').onclick=()=>{LV.l3.max=3;$('starsMax').textContent=LESSON.reduce((a,k)=>a+LV[k].max,0);$('m1R2').style.display='none';updateStars();prog('m1Prog',3,-1,'l3');showResult('l3','m1Res',m1Start);};
+
+/* ---------- LEVEL 3: Zip vs Agent (quiz board) ---------- */
+const mini=items=>`<div class="hpic" style="margin:0 auto;cursor:default">${sc7(items)}</div>`;
+const B3=[{h:'🏠',n:'Rooms',q:[
+    {e:'🛁',t:'What room is it?',a:"It's the bathroom."},
+    {e:'🛏️',t:'Where do you sleep?',a:'In my bedroom. / I sleep in the bedroom.'},
+    {e:'🏠',t:'Say four rooms!',a:'kitchen, bedroom, bathroom, living room, garden'}]},
+  {h:'🏃',n:'Doing',q:[
+    {e:'👧📖',t:"What's she doing?",a:"She's reading."},
+    {e:'👦⚽',t:"What's he doing?",a:"He's playing football."},
+    {e:'🙋',t:'What are you doing now?',a:"I'm talking! / I'm playing a game!"}]},
+  {h:'📍',n:'Where',q:[
+    {m:[['🧺',50,92,62,5],['🐱',50,72,34,3]],t:"Where's the cat?",a:"It's in the basket."},
+    {m:[['🪑',50,92,62,5],['⚽',50,92,24,6]],t:"Where's the ball?",a:"It's under the chair."},
+    {e:'🎒',t:"Where's your school bag now?",a:"It's in my room. / It's on the chair."}]},
+  {h:'⬆️',n:'Go!',q:[
+    {e:'⬅️',t:'Say it!',a:'Turn left!'},
+    {e:'🚫🏃',t:'Say it!',a:"Don't run!"},
+    {e:'⬆️ ⬆️ ➡️ ✋',t:'Say it!',a:'Go straight on! Go straight on! Turn right! Stop!'}]}];
+let b3A=0,b3Z=0,b3Used={},b3Cur=null,b3n=0;
+function b3Start(){b3A=0;b3Z=0;b3Used={};b3Cur=null;b3n=0;$('b3Win').innerHTML='';$('b3Q').classList.remove('show');b3Draw();}
+function b3Draw(){$('b3A').textContent=b3A;$('b3Z').textContent=b3Z;
+  let h=B3.map(c=>`<div class="bh"><span>${c.h}</span>${c.n}</div>`).join('');
+  for(let v=0;v<3;v++)h+=B3.map((c,ci)=>{const k=ci+'-'+v,u=b3Used[k];return `<button class="bc${u?' used '+u:''}" data-k="${k}">${u==='won'?'✅':u==='lost'?'❌':v+1}</button>`;}).join('');
+  $('b3Board').innerHTML=h;}
+$('b3Board').addEventListener('click',e=>{const b=e.target.closest('.bc');if(!b||b3Used[b.dataset.k]||b3Cur)return;b3Cur=b.dataset.k;const [ci,v]=b3Cur.split('-').map(Number);const q=B3[ci].q[v];
+  $('b3Q').innerHTML=`<div style="font:800 15px 'Baloo 2'">${B3[ci].h} ${B3[ci].n} · ${v+1} ${v?'points':'point'}</div>${q.m?mini(q.m):`<div style="font-size:54px;line-height:1.2">${q.e}</div>`}
+    <div class="qcard">${q.t} <button class="say" data-say="${esc(q.t)}">🔊</button></div>
+    <div class="center"><button class="btn small ghost" data-help="b3Help">💡 Help</button></div><div class="help" id="b3Help"><div class="q-big">${q.a}</div></div>
+    <div class="center" style="margin-top:8px"><button class="btn green" id="b3Yes">✅ Right!</button> <button class="btn pink" id="b3No">❌ Wrong</button></div>`;
+  $('b3Q').classList.add('show');say(q.t);$('b3Q').scrollIntoView({behavior:'smooth',block:'center'});
+  const fin=ok=>{const pts=v+1;if(ok)confetti();
+    if(ok)b3A+=pts;else b3Z+=pts;b3Used[b3Cur]=ok?'won':'lost';b3Cur=null;b3n++;b3Draw();
+    $('b3Q').innerHTML=ok?zipLine(`<span class="ok">Yes! +${pts} for you!</span>`):zipLine(`<span class="no">Oh no! +${pts} for me! 😜</span>`)+`<div class="q-big" style="margin-top:6px">${q.a}</div>`;say(ok?'Yes! Well done!':'Ha ha! Points for me!');
+    if(b3n===12){const win=b3A>b3Z?'🏆 Agent wins!':b3A<b3Z?'🏆 Zip wins!':'🤝 It\'s a draw!';setTimeout(()=>{$('b3Q').classList.remove('show');$('b3Win').innerHTML=win+' <button class="btn small ghost" id="b3Again">🔁 Again</button>';$('b3Again').onclick=b3Start;confetti();},1500);}};
+  $('b3Yes').onclick=()=>fin(true);$('b3No').onclick=()=>fin(false);});
+
+/* ---------- FINAL ---------- */
+$('danceBtn').onclick=()=>{const f=$('finRob');f.classList.remove('dance');void f.offsetWidth;f.classList.add('dance');say('Happy New Year!');confetti();setTimeout(confetti,400);};
+
+/* ---------- EXTRA ---------- */
+document.querySelectorAll('.xtabs .xtab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.xtabs .xtab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.xp').forEach(p=>p.classList.toggle('on',p.dataset.x===b.dataset.x));});
+const SPP=[[['🛏️','bedroom'],['💤','sleeping']],[['🛏️','bedroom'],['📖','reading']],[['🍳','kitchen'],['🍕','eating pizza']],[['🍳','kitchen'],['🎂','making a cake']],
+ [['🍳','kitchen'],['🥤','drinking juice']],[['🛁','bathroom'],['🚿','having a shower']],[['🛋️','living room'],['📺','watching TV']],[['🛋️','living room'],['💃','dancing']],
+ [['🌳','garden'],['⚽','playing football']],[['🌳','garden'],['⛄','making a snowman']]];
+let spN=0,spBusy=false,spLast=-1;
+$('spGo').onclick=()=>{if(spBusy)return;spBusy=true;const A=$('spA'),B=$('spB');A.classList.add('spin');B.classList.add('spin');let n=0;
+  const t=setInterval(()=>{let k;do{k=Math.floor(Math.random()*SPP.length);}while(k===spLast);const [r,a]=SPP[k];
+    A.innerHTML=`<span>${r[0]}</span>${r[1]}`;B.innerHTML=`<span>${a[0]}</span>${a[1]}`;
+    if(++n>=12){clearInterval(t);spLast=k;A.classList.remove('spin');B.classList.remove('spin');spBusy=false;spN++;$('spN').textContent='🗣️ '+spN;
+      const p=`Zip is ${a[1]} in the ${r[1]}.`;$('spFrames').innerHTML=`<div class="frame">🗣️ Zip is ${a[0]} in the ${r[0]}.</div>`;$('spHelpTxt').innerHTML=`${p} <button class="say" data-say="${esc(p)}">🔊</button>`;$('spHelp').classList.remove('show');}},90);};
+const TT=[[['🍫','chocolate','шоколад'],['🍊','oranges','апельсины']],[['☕','hot chocolate','горячий шоколад'],['🧃','juice','сок']],[['🍰','cake','торт'],['🍦','ice cream','мороженое']],
+ [['⛸️','ice skating','кататься на коньках'],['⛄','making snowmen','лепить снеговиков']],[['🎬','films','фильмы'],['🎮','games','игры']],[['🎵','singing','петь'],['💃','dancing','танцевать']]];
+let tti=0;
+function ttShow(pick){const p=TT[tti];
+ $('ttPair').innerHTML=p.map((x,n)=>`<button class="ttc${pick===n?' on':''}" data-n="${n}"><span>${x[0]}</span><b>${x[1]}</b></button>`).join('<div class="ttor">or</div>');
+ const w=pick==null?'…':`${p[pick][0]} ${p[pick][1]}`;
+ $('ttFrames').innerHTML=`<div class="frame">🗣️ I like ${w}.</div><div class="frame">🗣️ Do you like ${w}?</div><div class="frame">🗣️ Yes, I do! / No, I don't.</div>`;
+ $('ttHelpTxt').innerHTML=p.map(x=>`<div class="rrow">I like ${x[1]}. — Я люблю ${x[2]}. · Do you like ${x[1]}? — Ты любишь ${x[2]}?</div>`).join('');$('ttHelp').classList.remove('show');
+ $('ttProg').innerHTML=TT.map((_,i)=>`<span class="pd${i<tti?' good':''}${i===tti?' cur':''}"></span>`).join('');}
+$('ttPair').onclick=e=>{const b=e.target.closest('.ttc');if(!b)return;const n=+b.dataset.n;say('I like '+TT[tti][n][1]+'!');ttShow(n);};
+$('ttNext').onclick=()=>{tti=(tti+1)%TT.length;ttShow(null);};
+ttShow(null);
+
+/* ---------- WARM-UP: talk time ---------- */
+const WARM=[['😴','Are you tired today?',"Yes, I am. I'm very tired. / No, I'm not! I'm happy!",'Ты сегодня устал(а)?'],
+ ['🏫','Have you got English at school today?',"Yes, I have. / No, I haven't. I've got maths and art.",'Сегодня в школе есть английский?'],
+ ['📚',"What's your favourite lesson?",'My favourite lesson is English / art / PE / music / maths.','Какой твой любимый урок?'],
+ ['👭',"Who's your best friend?",'My best friend is … / My best friends are … and …','Кто твой лучший друг?'],
+ ['🎮','Sleep or play? What do you want now?','I want to play! / I want to sleep! / I want to eat!','Спать или играть? Чего хочешь сейчас?'],
+ ['🍕',"What's your favourite food?",'My favourite food is pizza / pasta / chicken / soup / chips / pancakes.','Какая твоя любимая еда?'],
+ ['🎉','Do you like parties?',"Yes, I do! I love parties! / No, I don't.",'Ты любишь праздники?']];
+$('wList').innerHTML=WARM.map(q=>`<div class="wrow"><span class="we">${q[0]}</span><div class="wt"><div class="wqq2">${q[1]} <button class="say" data-say="${esc(q[1])}">🔊</button></div><div class="wa">🗣️ ${q[2]}</div></div></div>`).join('');
+$('wqHelpTxt').innerHTML=WARM.map(q=>`<div class="rrow">${q[1]} — ${q[3]}</div>`).join('');
+const ASK=[['Are','you {😴|tired}?','Are you tired?','Ты устал(а)?'],
+ ['Is','your {🏠|house} big?','Is your house big?','Твой дом большой?'],
+ ['Have','you got a {🐶|dog}?','Have you got a dog?','У тебя есть собака?'],
+ ['Can','you {💃|dance}?','Can you dance?','Ты умеешь танцевать?'],
+ ['Do','you like {🍕|pizza}?','Do you like pizza?','Ты любишь пиццу?'],
+ ['What','is your favourite {🍰|food}?',"What's your favourite food?",'Какая твоя любимая еда?']];
+const askDone=new Set(),askShow=new Set();
+function askTxt(q,i){return q[1].replace(/\{(.+?)\|(.+?)\}/,(m,e,w)=>`<span class="pk${askShow.has(i)?' open':''}" data-pk="${i}">${e}${askShow.has(i)?` <i>${w}</i>`:''}</span>`);}
+function askDraw(){$('askList').innerHTML=ASK.map((q,i)=>`<div class="askchip${askDone.has(i)?' done':''}" data-i="${i}"><span class="qw">${q[0]}</span> ${askTxt(q,i)}${askDone.has(i)?' ✅':''}</div>`).join('');$('askN').textContent=`✅ ${askDone.size} / 3`;}
+$('askList').onclick=e=>{const p=e.target.closest('[data-pk]');if(p){const i=+p.dataset.pk;askShow.has(i)?askShow.delete(i):askShow.add(i);askDraw();return;}
+ const b=e.target.closest('.askchip');if(!b)return;const i=+b.dataset.i;if(askDone.has(i))askDone.delete(i);else{askDone.add(i);if(askDone.size===3)confetti();}askDraw();};
+askDraw();
+$('askHelpTxt').innerHTML=ASK.map(q=>`<div class="rrow"><b>${q[2]}</b> — ${q[3]}</div>`).join('');
+
+
+/* ---------- FINAL ---------- */
+function showFinal(){const s=LESSON.reduce((a,k)=>a+R[k].stars,0),m=LESSON.reduce((a,k)=>a+LV[k].max,0);
+  const best=LESSON.reduce((a,k)=>a+(store.get(k)||0),0);const p=s/m;
+  $('fStars').textContent=s;$('fMax').textContent=m;$('fBig').textContent=p>=.9?'⭐⭐⭐':p>=.6?'⭐⭐':'⭐';
+  $('fBest').textContent=`Your best on the map: ${best} / ${m}`;setTimeout(confetti,300);}
+document.querySelectorAll('.can').forEach(b=>b.onclick=()=>{b.classList.toggle('sel');if(b.classList.contains('sel'))say(b.dataset.t);});
+$('partyBtn').onclick=confetti;
+function hwShow(k){document.querySelectorAll('.hwp').forEach(x=>x.classList.toggle('on',+x.dataset.p===k));document.querySelectorAll('.hwtab').forEach(x=>x.classList.toggle('on',+x.dataset.p===k));window.scrollTo({top:0});}
+$('hwDone').onclick=()=>{confetti();say('Super, Agent! Thank you!');};
+/* ---------- timer: minutes per screen, total 45 ---------- */
+const BUDGET={warm:5,start:2,map:0,l1:9,l2:9,l3:8,l4:6,final:2,hw:2};
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+function tick(){const now=Date.now(),bm=BUDGET[cur]||1,b=bm*60000,el=now-sStart,f=Math.min(1,el/b);
+  const fg=$('tmrFg');fg.style.strokeDashoffset=100.5*(1-f);fg.style.stroke=el>b?'#ff4d6d':f>.8?'#ffc93c':'#5fd38d';
+  $('tmr').classList.toggle('over',el>b);$('tmrStep').textContent=fmt(el)+' / '+(BUDGET[cur]||'–')+' мин';
+  const all=now-tStart;$('tmrAll').textContent='всего '+fmt(all)+' / 45'+(all>45*60000?' ⚠':'');}
+$('tmr').ondblclick=()=>{tStart=sStart=Date.now();tick();};
+setInterval(tick,1000);
+
+/* star counter inside each game */
+LESSON.forEach(k=>{const g=document.querySelector(`.screen[data-s="${k}"] .gtag`);if(g)g.insertAdjacentHTML('beforeend',`<span class="gstars" data-lvstar="${k}">⭐ 0 / ${LV[k].max}</span>`);});
+/* ---------- start everything ---------- */
+ltStart();gpStart();m1Start();nyStart();b3Start();renderMap();updateStars();
+go(location.hash.slice(1)||'warm',false);
+}
+</script>
+<script>if(!(location.protocol==='file:'||/github\.io$/.test(location.hostname))){var hb=document.getElementById('homeBtn');if(hb)hb.style.display='none';}</script>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href="words.html"]');if(!a)return;
+if(location.protocol==='file:'||/github\.io$/.test(location.hostname)){try{sessionStorage.setItem('zipFromLesson',location.href);}catch(_){}return;}
+e.preventDefault();window.open('https://claude.ai/artifact/UhnCtMGy4WbPr6omzQ2ts2','_blank');});</script>
+</body>
+</html>
