@@ -1142,7 +1142,7 @@ const STCHAT=[{n:'Zip',z:"Agent, look! My friends from Blip are here! Say hello!
 let sti=0;
 function stStep(){const c=STCHAT[sti];$('stTalk').innerHTML+=sp(c.n,`${c.z} <button class="say" data-say="${esc(c.z)}">🔊</button>`);say(c.z);
   $('stBtns').innerHTML=c.y?`<div class="note">Answer. Say your own words! <button class="rub">RU</button><div class="ru">Ответь вслух. Вместо «…» скажи своё. Потом нажми «Next».</div></div><div class="frames"><div class="frame">🗣️ ${c.y}</div></div><button class="btn pink" id="stY">🗣️ Next ▶</button>`:'';
-  if(c.y)$('stY').onclick=()=>{sti++;stStep();};else{$('startBtn').style.visibility='visible';confetti();}}
+  if(c.y)$('stY').onclick=()=>{$('stTalk').innerHTML+=youLine(c.y);sti++;stStep();};else{$('startBtn').style.visibility='visible';confetti();}}
 let stTm=null,stOn=false;
 function stStart(){if(stOn)return;stOn=true;clearTimeout(stTm);sti=0;$('stTalk').innerHTML='';$('startBtn').style.visibility='hidden';stTm=setTimeout(stStep,400);}
 
