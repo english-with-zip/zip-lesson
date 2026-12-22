@@ -1335,11 +1335,16 @@ function fuelDraw(){document.querySelectorAll('[data-fuel]').forEach(el=>{el.inn
 let sgAud=null;
 const NATIVE={'sun':'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4b/En-us-Sun.ogg/En-us-Sun.ogg.mp3','sock':'https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/En-us-sock.ogg/En-us-sock.ogg.mp3','snake':'https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d7/En-us-snake.ogg/En-us-snake.ogg.mp3','apple':'https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9a/En-us-apple.ogg/En-us-apple.ogg.mp3','alligator':'https://upload.wikimedia.org/wikipedia/commons/transcoded/6/60/En-us-alligator.ogg/En-us-alligator.ogg.mp3','astronaut':'https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d8/LL-Q1860_%28eng%29-Wodencafe-astronaut.wav/LL-Q1860_%28eng%29-Wodencafe-astronaut.wav.mp3','tiger':'https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/En-us-tiger.ogg/En-us-tiger.ogg.mp3','tree':'https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d2/En-us-tree.ogg/En-us-tree.ogg.mp3','teddy':'https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9c/LL-Q1860_%28eng%29-Vealhurl-teddy.wav/LL-Q1860_%28eng%29-Vealhurl-teddy.wav.mp3','pen':'https://upload.wikimedia.org/wikipedia/commons/transcoded/8/86/En-us-pen.ogg/En-us-pen.ogg.mp3','pencil':'https://upload.wikimedia.org/wikipedia/commons/transcoded/0/08/LL-Q1860_%28eng%29-Vealhurl-pencil.wav/LL-Q1860_%28eng%29-Vealhurl-pencil.wav.mp3','pear':'https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6c/En-us-pear.ogg/En-us-pear.ogg.mp3','one':'https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1f/En-us-one.ogg/En-us-one.ogg.mp3','two':'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/47/En-us-two.ogg/En-us-two.ogg.mp3','three':'https://upload.wikimedia.org/wikipedia/commons/transcoded/7/76/En-us-Three.ogg/En-us-Three.ogg.mp3','four':'https://upload.wikimedia.org/wikipedia/commons/transcoded/7/75/En-us-Four.ogg/En-us-Four.ogg.mp3','five':'https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ef/En-us-Five.ogg/En-us-Five.ogg.mp3'};
 /* real recordings by native speakers (Wikimedia Commons) for single words; Kokoro stays as fallback */
-let natA=null;
-function natPlay(t,cb){const u=NATIVE[String(t).trim().toLowerCase()];if(!u)return false;
+let natA=null,natLast={t:'',at:0};
+function natPlay(t,cb){const k=String(t).trim().toLowerCase();const u=NATIVE[k];if(!u)return false;
+  const now=Date.now();if(natLast.t===k&&now-natLast.at<600){if(cb)setTimeout(cb,1200);return true;} /* the same tap reached two handlers: play once */
+  natLast={t:k,at:now};
   try{speechSynthesis.cancel();}catch(e){}try{if(sgAud)sgAud.pause();if(zipA)zipA.pause();if(natA)natA.pause();}catch(e){}
-  let done=false;const fin=ok=>{if(done)return;done=true;if(!ok){const d=window.ZIPAUD[String(t).replace(/\s+/g,' ').trim()];if(d){natA=new Audio(d);natA.onended=()=>cb&&setTimeout(cb,400);natA.play().catch(()=>cb&&setTimeout(cb,1500));return;}}if(cb)setTimeout(cb,ok?400:1500);};
-  natA=new Audio(u);natA.onended=()=>fin(true);natA.onerror=()=>fin(false);natA.play().catch(()=>fin(false));return true;}
+  const a=new Audio(u);natA=a;let done=false;
+  const fin=ok=>{if(done||natA!==a)return;done=true; /* an audio that was replaced never falls back to Kokoro */
+    if(!ok){const d=window.ZIPAUD[String(t).replace(/\s+/g,' ').trim()];if(d){const b=new Audio(d);natA=b;b.onended=()=>cb&&setTimeout(cb,400);b.play().catch(()=>{});return;}}
+    if(cb)setTimeout(cb,ok?400:1500);};
+  a.onended=()=>fin(true);a.onerror=()=>fin(false);a.play().catch(e=>{if(e&&e.name==='AbortError')return;fin(false);});return true;}
 zipPlay=(orig=>t=>natPlay(t)||orig(t))(zipPlay);
 function playThen(t,cb){if(natPlay(t,cb))return;try{if(sgAud)sgAud.pause();}catch(e){}const d=window.ZIPAUD[String(t).replace(/\s+/g,' ').trim()];
   if(!d){say(t);setTimeout(cb,2500);return;}sgAud=new Audio(d);sgAud.onended=()=>setTimeout(cb,400);sgAud.play().catch(()=>setTimeout(cb,2500));}
