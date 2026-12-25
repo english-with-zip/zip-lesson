@@ -654,6 +654,10 @@ body.role-k .tv{display:none!important}
 .rtap{animation:rtap 1s ease}
 @keyframes rtap{0%{box-shadow:0 0 0 0 rgba(255,111,165,.9)}100%{box-shadow:0 0 0 22px rgba(255,111,165,0)}}
 @media (max-width:600px){#liveBar{left:8px;transform:none;bottom:8px;font-size:13px;padding:4px 6px 4px 12px;gap:6px}#liveBar button{padding:4px 8px}}
+
+/* phone: flip cards fit their pictures */
+.flips8{width:100%}
+@media (max-width:600px){.flip8{height:150px}.flip8 .front{font-size:38px;white-space:nowrap}.flip8 .front small{white-space:normal;font-size:15px;line-height:1.15;margin-top:4px}.flip8 .back{font-size:17px}}
 </style>
 </head>
 <body>
@@ -883,7 +887,7 @@ body.role-k .tv{display:none!important}
         <h3 class="xh">Guess who? 🕵️</h3>
         <div class="goal">Your teacher thinks of a friend. Ask questions and find the friend! <button class="rub">RU</button><div class="ru">Учитель загадывает одного друга Зипа. Задавай вопросы: «Has he got a dog?», «Can she swim?», «Is she nine?» Учитель отвечает «Yes» или «No». Нажимай на тех, кто не подходит, — они станут серыми. Угадал(а)? Теперь загадываешь ты, а спрашивает учитель!</div></div>
         <div class="guess" id="gwGrid"></div>
-        <div class="frames"><div class="frame">🗣️ Is it a boy? · Has he/she got a …? · Can he/she …? · Does he/she like …?</div></div>
+        <div class="frames"><div class="frame">🗣️ Is it a boy? · Is he/she nine? · Has he/she got a …? · Can he/she …? · Does he/she like …?</div></div>
         <div class="center"><button class="btn small ghost" id="gwReset">🔁 Again</button></div>
       </div>
 

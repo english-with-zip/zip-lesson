@@ -717,6 +717,21 @@ body.role-k .tv{display:none!important}
 .talk .line{display:block;line-height:1.5}
 .talk .line .who{display:inline-block;margin-right:8px;vertical-align:middle}
 .talk .line .say{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;font-size:16px;margin-left:6px;vertical-align:middle}
+#ruToggle{display:none}
+
+/* phone fixes (Dec 25): full width, no overlaps, readable text */
+.z9party,.z9pcard,.z9card,.z9quick,.z9mem,.z9qs,.z9rule{width:100%;box-sizing:border-box}
+.z9inv{color:#1b1f4b;text-align:left}.z9inv div{color:#1b1f4b}
+@media (max-width:640px){
+  .z9guest{padding-top:40px}
+  .z9now{width:40px;height:40px;font-size:26px;top:0;left:0}
+  .z9us{top:4px;bottom:auto;right:0;font-size:18px}
+  .z9row{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 10px}
+  .z9row .z9rt{grid-column:1 / -1;font-size:18px}
+  .z9row .z9mk{grid-column:1 / -1;justify-content:center}
+  .z9row .z9mk .btn{flex:1;max-width:140px}
+}
+.z9snow,.z9snow .asklist{width:100%;box-sizing:border-box}
 
 /* live mode */
 .livebtn{background:#2fbf62!important;color:#fff!important}
@@ -785,10 +800,10 @@ body.role-k .tv{display:none!important}
         <div class="bubble">Hello, Agent! Let's talk! <button class="say" data-say="Hello, Agent! Let's talk!">🔊</button></div>
       </div>
       <h3 class="xh">1 · Zip asks you 👽</h3>
-      <div class="goal">Answer Zip. Say a full sentence! <button class="rub">RU</button><div class="ru">Ответь Зипу полным предложением. Учитель нажимает на вопрос, когда ты ответила.</div></div>
+      <div class="goal">Answer Zip. Say a full sentence!</div>
       <div class="z9qs" id="tkAsk"></div>
       <h3 class="xh" style="margin-top:18px">2 · Your turn! 🗣️</h3>
-      <div class="goal">Now ask your teacher! <button class="rub">RU</button><div class="ru">Теперь ты задай эти вопросы учителю. Начни с выделенного слова.</div></div>
+      <div class="goal">Now ask your teacher!</div>
       <div class="z9qs" id="tkYou"></div>
       <div class="center"><button class="btn small ghost" data-help="tkHow">💡 How to ask</button></div>
       <div class="help" id="tkHow">
@@ -807,7 +822,7 @@ body.role-k .tv{display:none!important}
       <div class="card" style="text-align:left;margin:14px auto 0;max-width:640px">
         <div class="z9gift" id="stGift"><span class="z9box">🎁</span><small>Tap the present!</small></div>
         <div id="stOpen" style="display:none">
-          <div class="z9inv"><div class="z9invz" id="stZip"></div><div><div class="z9invt">🎄 PARTY! 🎄</div><div>Come to Zip's New Year party!</div><small>Приходи на новогоднюю вечеринку Зипа!</small></div></div>
+          <div class="z9inv"><div class="z9invz" id="stZip"></div><div><div class="z9invt">🎄 PARTY! 🎄</div><div>Come to Zip's New Year party!</div></div></div>
           <div class="pow"><div class="powt">⭐ Phrase of the week</div><div class="powp">That sounds like fun! <button class="say" data-say="That sounds like fun!">🔊</button></div><div class="powr">Звучит весело!</div></div>
           <div class="talk" id="stTalk"></div>
           <div class="center" id="stBtns"></div>
@@ -822,7 +837,7 @@ body.role-k .tv{display:none!important}
     <div class="card">
       <span class="level-tag">MAP</span>
       <h2 class="title">Zip's planet map</h2>
-      <div class="goal">Tap a planet. <button class="rub">RU</button><div class="ru">Нажми на планету.</div></div>
+      <div class="goal">Tap a planet.</div>
       <div class="map" id="map"></div>
       <div class="row" style="justify-content:space-between">
         <button class="btn small" id="mapBack">◀ Back to the lesson</button>
@@ -849,7 +864,7 @@ body.role-k .tv{display:none!important}
           <div class="z9rq"><b>Are</b> you play<b>ing</b>? · <b>Is</b> he play<b>ing</b>?</div>
           <small>Что происходит прямо сейчас</small></div>
       </div>
-      <div class="goal">Look at the picture and the word. Say a sentence about Zip! <button class="rub">RU</button><div class="ru">Посмотри на картинку и слово-подсказку. Скажи, что Зип делает каждый день или прямо сейчас.</div></div>
+      <div class="goal">Look at the picture and the word. Say a sentence about Zip!</div>
       <div class="example">📖 + every day → Zip reads books every day.<br>📖 + now → Zip is reading now.<small>Пример</small></div>
       <div class="game"><div class="gtag">🎮 SAY IT</div>
         <div class="prog" id="edProg"></div>
@@ -857,7 +872,6 @@ body.role-k .tv{display:none!important}
         <div class="talk" id="edTalk"></div>
         <div class="center" id="edCheck"><button class="btn small ghost" data-help="edHelp">💡</button> <button class="btn green" id="edYes">✅</button> <button class="btn pink" id="edNo">🔁</button></div>
         <div class="help" id="edHelp"><div class="q-big" id="edHelpTxt"></div></div>
-        <div class="note">👩‍🏫 Tap ✅ or 🔁. <button class="rub">RU</button><div class="ru">Учитель: правильное предложение с первого раза — ✅. Ошибка (например, «Zip eat», «Zip dancing») — 🔁, ученица говорит ещё раз.</div></div>
         <div class="result" id="edRes"></div>
       </div>
       <div class="nav"><button class="btn ghost" data-go="start">◀ Back</button><button class="btn green" data-go="l2">Level 2 ▶</button></div>
@@ -869,8 +883,8 @@ body.role-k .tv{display:none!important}
     <div class="card">
       <span class="level-tag">LEVEL 2</span>
       <h2 class="title">A letter from Pip 💌</h2>
-      <div class="friendbox"><div class="fz" id="l2Pip"></div><div><b style="font:800 20px 'Baloo 2',sans-serif">Pip is at Zip's party!</b><br><small>Пип уже на вечеринке у Зипа!</small></div></div>
-      <div class="goal">Read Pip's letter. Is it true or false? <button class="rub">RU</button><div class="ru">Прочитай письмо Пип вслух. Потом читай предложения и нажимай True (правда) или False (неправда). Если неправда — скажи, как правильно.</div></div>
+      <div class="friendbox"><div class="fz" id="l2Pip"></div><div><b style="font:800 20px 'Baloo 2',sans-serif">Pip is at Zip's party!</b></div></div>
+      <div class="goal">Read Pip's letter. Is it true or false?</div>
       <div class="postcard" id="plText"></div>
       <div class="game"><div class="gtag">🎮 TRUE OR FALSE?</div>
         <div class="prog" id="plProg"></div>
@@ -889,13 +903,12 @@ body.role-k .tv{display:none!important}
     <div class="card">
       <span class="level-tag">LEVEL 3</span>
       <h2 class="title">Party time! 🎉</h2>
-      <div class="goal">Tap a friend. What is he or she doing now? What does he or she usually do? <button class="rub">RU</button><div class="ru">Нажми на друга Зипа. Скажи два предложения: что он делает сейчас на вечеринке (⏰) и что обычно делает (📅).</div></div>
+      <div class="goal">Tap a friend. What is he or she doing now? What does he or she usually do?</div>
       <div class="example">Zip is singing now. He usually plays the guitar.<small>Пример</small></div>
       <div class="game"><div class="gtag">🎮 PARTY</div>
         <div class="z9party" id="ptStage"></div>
         <div class="z9pcard" id="ptCard"></div>
         <div class="talk" id="ptTalk"></div>
-        <div class="note">👩‍🏫 ✅ or 🔁 for each sentence. <button class="rub">RU</button><div class="ru">Учитель: отмечает каждое предложение отдельно. Важно: is dancing (сейчас) и dances (обычно), и -s у he / she.</div></div>
         <div class="result" id="ptRes"></div>
       </div>
       <div class="nav"><button class="btn ghost" data-go="l2">◀ Back</button><button class="btn green" data-go="l4">Level 4 ▶</button></div>
@@ -908,7 +921,7 @@ body.role-k .tv{display:none!important}
       <span class="level-tag">LEVEL 4</span>
       <h2 class="title">Ask Zip! 🎤</h2>
       <div class="zipbox"><div class="zip"></div><div class="bubble">Ask me questions, Agent! <button class="say" data-say="Ask me questions, Agent!">🔊</button></div></div>
-      <div class="goal">Look at the card. Ask Zip a question! <button class="rub">RU</button><div class="ru">Посмотри на карточку и задай Зипу вопрос. Каждый день — Do you…? Прямо сейчас — Are you …ing?</div></div>
+      <div class="goal">Look at the card. Ask Zip a question!</div>
       <div class="example">🍰 + every day → Do you eat cake every day?<br>🍰 + now → Are you eating cake now?<small>Пример</small></div>
       <div class="game"><div class="gtag">🎮 QUESTIONS</div>
         <div class="prog" id="azProg"></div>
@@ -916,7 +929,6 @@ body.role-k .tv{display:none!important}
         <div class="center" id="azBtns"><button class="btn blue z9q" data-q="do">Do you…?</button> <button class="btn pink z9q" data-q="are">Are you …ing?</button></div>
         <div class="talk" id="azTalk"></div>
         <div class="center"><button class="btn green" id="azNext" style="display:none">Next ▶</button></div>
-        <div class="note">👩‍🏫 Tap the question she asks. <button class="rub">RU</button><div class="ru">Учитель: нажмите ту кнопку, с которой ученица начала вопрос. Правильно — Зип ответит. Неправильно — она спросит ещё раз.</div></div>
         <div class="result" id="azRes"></div>
       </div>
       <div class="nav"><button class="btn ghost" data-go="l3">◀ Back</button><button class="btn green" data-go="l5">Level 5 ▶</button></div>
@@ -928,7 +940,7 @@ body.role-k .tv{display:none!important}
     <div class="card">
       <span class="level-tag">LEVEL 5</span>
       <h2 class="title">My day and my New Year ☃️</h2>
-      <div class="goal">Tell Zip about your day and your New Year. Finish every sentence! <button class="rub">RU</button><div class="ru">Расскажи Зипу про свой обычный день и про Новый год. Закончи каждое предложение. За каждое предложение снеговик получает новую часть!</div></div>
+      <div class="goal">Tell Zip about your day and your New Year. Finish every sentence!</div>
       <div class="game"><div class="gtag">🎮 TALK</div>
         <div class="z9snow">
           <div class="asklist" id="smList"></div>
@@ -937,7 +949,6 @@ body.role-k .tv{display:none!important}
         <div class="center" style="margin-top:8px"><button class="btn small blue" id="smHide">🙈 No help! Say it again</button> <button class="btn small ghost" data-help="smHelp">💡 Help</button></div>
         <div class="help" id="smHelp"><div id="smHelpTxt"></div></div>
         <div class="talk" id="smTalk"></div>
-        <div class="note">👩‍🏫 Tap a sentence when she says it. <button class="rub">RU</button><div class="ru">Учитель: нажмите на предложение, когда ученица его сказала полностью и правильно.</div></div>
         <div class="result" id="smRes"></div>
       </div>
       <div class="nav"><button class="btn ghost" data-go="l4">◀ Back</button><button class="btn green" data-go="final">Finish ▶</button></div>
@@ -954,7 +965,7 @@ body.role-k .tv{display:none!important}
       <div class="bigstars" id="fBig"></div>
       <div style="font:800 22px 'Baloo 2',sans-serif">⭐ <span id="fStars">0</span> / <span id="fMax">0</span></div>
       <div class="lvstars" id="fBest"></div>
-      <div class="goal" style="text-align:left;margin-top:12px">What can you say now? Tap a card. Say it! <button class="rub">RU</button><div class="ru">Что ты теперь умеешь говорить? Нажми на карточку и скажи фразу!</div></div>
+      <div class="goal" style="text-align:left;margin-top:12px">What can you say now? Tap a card. Say it!</div>
       <div class="cans">
         <button class="can" data-t="That sounds like fun!">⭐ That sounds like fun!</button>
         <button class="can" data-t="Every day I go to school. Now I'm talking to Zip!">📅⏰ Every day I go to school. Now I'm talking to Zip!</button>
@@ -975,12 +986,12 @@ body.role-k .tv{display:none!important}
     <div class="card">
       <span class="level-tag" style="background:#ff9a2e">EXTRA</span>
       <h2 class="title">More games</h2>
-      <div class="note">If you have time: 3–5 minutes for a game. <button class="rub">RU</button><div class="ru">Если осталось время. Каждая игра — 3–5 минут.</div></div>
+      <div class="note">If you have time: 3–5 minutes for a game.</div>
       <div class="xtabs"><button class="xtab on" data-x="0">⚡ Quick! Now or every day?</button><button class="xtab" data-x="1">🧠 Party memory</button></div>
 
       <div class="xp on" data-x="0">
         <h3 class="xh">Quick! Now or every day? ⚡</h3>
-        <div class="goal">Read and finish the sentence. Be quick! <button class="rub">RU</button><div class="ru">Прочитай и закончи предложение: подставь слово из скобок в нужной форме. Учитель нажимает «Show», чтобы проверить.</div></div>
+        <div class="goal">Read and finish the sentence. Be quick!</div>
         <div class="z9quick" id="qkCard"></div>
         <div class="center"><button class="btn blue" id="qkShow">👀 Show</button> <button class="btn green" id="qkNext">Next ▶</button></div>
         <div class="center" style="margin-top:6px"><span class="z9cnt" id="qkCnt"></span></div>
@@ -988,7 +999,7 @@ body.role-k .tv{display:none!important}
 
       <div class="xp" data-x="1">
         <h3 class="xh">Party memory 🧠</h3>
-        <div class="goal">Find two cards that match. Then say: She's dancing! <button class="rub">RU</button><div class="ru">Открывай по две карточки и ищи пару: картинка и слово. Нашла пару — скажи предложение: «She's dancing!», «He's singing!»</div></div>
+        <div class="goal">Find two cards that match. Then say: She's dancing!</div>
         <div class="z9mem" id="mmGrid"></div>
         <div class="talk" id="mmTalk"></div>
         <div class="center"><button class="btn small ghost" id="mmNew">🔁 New game</button></div>
@@ -1003,7 +1014,7 @@ body.role-k .tv{display:none!important}
       <span class="level-tag" style="background:#1b1f4b">HOMEWORK</span>
       <h2 class="title">🕵️ Secret mission</h2>
       <h3 style="font-size:22px;margin:8px 0">Watch and write 🎬✍️</h3>
-      <div class="goal">Watch a New Year cartoon in English (10–15 minutes). Write 5 sentences about the hero in your notebook: 3 about every day, 2 about now. Send a photo to your teacher! <button class="rub">RU</button><div class="ru">Посмотри новогодний мультик на английском (10–15 минут). Напиши в тетрадь 5 предложений про героя: 3 — что он делает обычно, каждый день, и 2 — что он делает прямо сейчас в одной сцене. Сфотографируй и отправь учителю.</div></div>
+      <div class="goal">Watch a New Year cartoon in English (10–15 minutes). Write 5 sentences about the hero in your notebook: 3 about every day, 2 about now. Send a photo to your teacher!</div>
       <div class="example">🎬 Choose one:<small>Выбери один (найди на YouTube или в онлайн-кинотеатре по названию)</small>
         <div class="rrow">✉️ Klaus (2019) <small>(Клаус — смотри первые 15 минут)</small></div>
         <div class="rrow">🎁 Arthur Christmas (2011) <small>(Секретная служба Санта-Клауса — смотри первые 15 минут)</small></div>
