@@ -638,6 +638,22 @@ body.role-k .tv{display:none!important}
 .powp{font:800 26px 'Baloo 2',sans-serif;color:#1b1f4b;margin:4px 0}
 .powr{font:600 15px 'Nunito',sans-serif;color:#6b4e00}
 #voiceSel{display:none!important}
+/* live mode */
+.livebtn{background:#2fbf62!important;color:#fff!important}
+#liveModal{position:fixed;inset:0;background:rgba(20,22,60,.55);display:none;align-items:center;justify-content:center;z-index:9999}
+#liveModal.on{display:flex}
+.lmbox{position:relative;background:#fff;border-radius:26px;padding:22px;max-width:420px;width:92%;text-align:center}
+.lmbox h3{font:800 26px 'Baloo 2',sans-serif;margin:0 0 6px}.lmp{color:#5b6082;font-weight:700;margin:8px 0}
+.lmrow{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.lmcode{font:800 64px/1 'Baloo 2',sans-serif;letter-spacing:10px;color:#8b7bff;margin:6px 0}
+.lmx{position:absolute;right:12px;top:10px;border:0;background:#f0f0f7;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer}
+#lmIn{font:800 34px 'Baloo 2',sans-serif;width:150px;text-align:center;letter-spacing:8px;border:3px solid #c9c3ff;border-radius:16px;padding:6px;margin-right:8px}
+#liveBar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:none;gap:10px;align-items:center;background:#1b1f4b;color:#fff;border-radius:30px;padding:8px 10px 8px 16px;font-weight:800;z-index:9998;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#liveBar.on{display:flex}#liveBar.bad{background:#b3261e}
+#liveBar button{border:0;border-radius:20px;padding:6px 12px;font-weight:800;cursor:pointer;background:#ffffff22;color:#fff}
+.rtap{animation:rtap 1s ease}
+@keyframes rtap{0%{box-shadow:0 0 0 0 rgba(255,111,165,.9)}100%{box-shadow:0 0 0 22px rgba(255,111,165,0)}}
+@media (max-width:600px){#liveBar{left:8px;transform:none;bottom:8px;font-size:13px;padding:4px 6px 4px 12px;gap:6px}#liveBar button{padding:4px 8px}}
 </style>
 </head>
 <body>
@@ -933,7 +949,9 @@ const PEOPLE={Zip:{s:46,c:70},Mum:{body:'#b08bff',belly:'#d9c9ff',dark:'#7a5be0'
   Pip:{body:'#ff9cc6',belly:'#ffd6e7',dark:'#e0558f',acc:'bow lashes',s:36,c:54},Grandpa:{body:'#a9b8b0',belly:'#dde6e0',dark:'#6f8a7a',acc:'glasses beard white',s:56,c:84}};
 document.querySelectorAll('.zip,.zipmini').forEach(z=>z.innerHTML=zipSVG());
 const $=id=>document.getElementById(id);
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let RSEED=(Date.now()%2147483647)||7;
+function rnd(){RSEED|=0;RSEED=RSEED+0x6D2B79F5|0;let t=Math.imul(RSEED^RSEED>>>15,1|RSEED);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const esc=s=>String(s).replace(/"/g,'&quot;');
 {const s=$('stars-bg');let h='';for(let i=0;i<90;i++){h+=`<circle cx="${Math.random()*100}%" cy="${Math.random()*100}%" r="${Math.random()*1.6+.4}" fill="#fff" opacity="${Math.random()*.7+.2}"/>`;}s.innerHTML=h;}
 
@@ -1282,6 +1300,63 @@ LESSON.forEach(k=>{const g=document.querySelector(`.screen[data-s="${k}"] .gtag`
 /* ---------- start everything ---------- */
 pcStart();mxStart();swStart();ivStart();bfStart();renderMap();updateStars();
 go(location.hash.slice(1)||'snap',false);
+window.__restartAll=seed=>{RSEED=seed;LESSON.forEach(k=>resetScore(k));pcStart();mxStart();swStart();ivStart();bfStart();updateStars();};
+/* ================= LIVE MODE: teacher sees the student's taps (PeerJS, optional) ================= */
+(function(){
+const LQ=new URLSearchParams(location.search);
+let peer=null,conn=null,role=null,applying=false,muteLocal=false,code='';
+const bar=document.createElement('div');bar.id='liveBar';document.body.appendChild(bar);
+const modal=document.createElement('div');modal.id='liveModal';modal.innerHTML=`<div class="lmbox">
+  <button class="lmx" id="lmClose">✕</button>
+  <h3>🔗 Live mode</h3>
+  <p class="lmp">Учитель видит, что нажимает ученик, а ученик видит, что нажимает учитель. Урок у обоих начнётся заново.</p>
+  <div class="lmrow"><button class="btn pink" id="lmTeacher">👩‍🏫 Teacher</button><button class="btn green" id="lmStudent">👧 Student</button></div>
+  <div id="lmT" style="display:none"><p class="lmp">Скажи ученику этот код:</p><div class="lmcode" id="lmCode">····</div><p class="lmp" id="lmTst">Жду ученика…</p></div>
+  <div id="lmS" style="display:none"><p class="lmp">Введи код, который скажет учитель:</p><input id="lmIn" inputmode="numeric" maxlength="4" placeholder="1234"><button class="btn green" id="lmGo">Connect</button><p class="lmp" id="lmSst"></p></div>
+</div>`;document.body.appendChild(modal);
+const tb=document.querySelector('.topbar');
+const btn=document.createElement('button');btn.className='tb livebtn';btn.id='liveBtn';btn.textContent='🔗 Live';tb.insertBefore(btn,tb.querySelector('.starcount'));
+const $L=id=>document.getElementById(id);
+btn.onclick=()=>{modal.classList.add('on');};
+$L('lmClose').onclick=()=>modal.classList.remove('on');
+function setBar(st,txt){bar.className='on '+st;bar.innerHTML=`<span>${txt}</span>`+(role==='teacher'?`<button id="lbMute">${muteLocal?'🔇 Звук у меня выкл.':'🔈 Звук у меня вкл.'}</button>`:'')+`<button id="lbOff">✕ Выйти</button>`;
+  const m=$L('lbMute');if(m)m.onclick=()=>{muteLocal=!muteLocal;setBar(st,txt);};$L('lbOff').onclick=stop;}
+function stop(){try{conn&&conn.close();}catch(e){}try{peer&&peer.destroy();}catch(e){}conn=null;peer=null;role=null;muteLocal=false;bar.className='';bar.innerHTML='';}
+function loadPeer(cb){if(window.Peer)return cb();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=cb;s.onerror=()=>alert('Нет связи с сервером. Проверьте интернет.');document.head.appendChild(s);}
+function popts(){const h=LQ.get('peerhost');return h?{host:h,port:+(LQ.get('peerport')||9000),path:'/live',secure:false}:{};}
+const PFX='zip-english-mission-';
+$L('lmTeacher').onclick=()=>{loadPeer(()=>{stop();role='teacher';code=String(1000+Math.floor(Math.random()*9000));$L('lmT').style.display='';$L('lmS').style.display='none';$L('lmCode').textContent=code;
+  peer=new Peer(PFX+code,popts());
+  peer.on('error',e=>{$L('lmTst').textContent='Ошибка: '+(e.type||e)+'. Нажми Teacher ещё раз.';});
+  peer.on('connection',c=>{conn=c;c.on('open',()=>{const seed=(Date.now()%2147483647)||7;window.__restartAll(seed);c.send({t:'hello',seed,screen:cur});go(cur,false);
+      modal.classList.remove('on');muteLocal=true;setBar('ok','🟢 Live: ученик подключён');wire(c);});});});};
+$L('lmStudent').onclick=()=>{$L('lmS').style.display='';$L('lmT').style.display='none';$L('lmIn').focus();};
+$L('lmGo').onclick=()=>{const v=$L('lmIn').value.trim();if(!/^\d{4}$/.test(v)){$L('lmSst').textContent='Нужен код из 4 цифр';return;}
+  loadPeer(()=>{stop();role='student';$L('lmSst').textContent='Подключаюсь…';peer=new Peer(undefined,popts());
+    peer.on('error',e=>{$L('lmSst').textContent=e.type==='peer-unavailable'?'Код не найден. Проверь цифры.':'Ошибка связи: '+(e.type||e);});
+    peer.on('open',()=>{const c=peer.connect(PFX+v,{reliable:true});conn=c;wire(c);c.on('open',()=>{modal.classList.remove('on');setBar('ok','🟢 Live');});});});};
+function wire(c){c.on('data',onData);c.on('close',()=>{if(role)setBar('bad','🔴 Связь прервалась');});c.on('error',()=>{if(role)setBar('bad','🔴 Связь прервалась');});}
+function onData(m){applying=true;try{
+  if(m.t==='hello'){window.__restartAll(m.seed);go(m.screen,false);}
+  else if(m.t==='go'){go(m.s,false);}
+  else if(m.t==='click'){const root=m.root==='doc'?document.body:document.querySelector(m.root);if(!root)return;const el=root.querySelectorAll('*')[m.idx];if(!el)return;
+    if(typeof el.click==='function')el.click();else el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));const vis=el.closest('button,a,.pic,.reel,.hcard,.basket,.num,.pt,[data-p]')||el;vis.classList.remove('rtap');void vis.offsetWidth;vis.classList.add('rtap');
+    if(role==='teacher'){const r=vis.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)vis.scrollIntoView({block:'center',behavior:'smooth'});}}
+  }finally{applying=false;}}
+function send(m){if(conn&&conn.open&&!applying)try{conn.send(m);}catch(e){}}
+document.addEventListener('click',e=>{if(!conn||!e.isTrusted||applying)return;const t=e.target;if(t.closest('#liveBar,#liveModal,#liveBtn'))return;
+  if(t.closest('a[target=_blank]'))return;
+  const sec=t.closest('[data-s]');if(!sec)return; /* top bar: navigation is sent by go() */
+  const root=`[data-s="${sec.dataset.s}"]`;const r=sec;
+  const idx=Array.prototype.indexOf.call(r.querySelectorAll('*'),t);if(idx>=0)send({t:'click',root,idx});},true);
+const go0=go;go=function(s,p){go0(s,p);send({t:"go",s:cur});};try{window.go=go;}catch(e){}
+/* the teacher hears the student through the video call, so her own lesson stays quiet while linked (switchable) */
+const play0=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(){if(muteLocal&&conn){const a=this;setTimeout(()=>{try{a.dispatchEvent(new Event('ended'));}catch(e){}},300);return Promise.resolve();}return play0.call(this);};
+try{const sp0=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{if(muteLocal&&conn)return;sp0(u);};}catch(e){}
+window.__live={stop,state:()=>({role,open:!!(conn&&conn.open)})};
+})();
+
 }
 </script>
 <script>if(!(location.protocol==='file:'||/github\.io$/.test(location.hostname))){var hb=document.getElementById('homeBtn');if(hb)hb.style.display='none';}</script>
