@@ -1301,10 +1301,14 @@ LESSON.forEach(k=>{const g=document.querySelector(`.screen[data-s="${k}"] .gtag`
 pcStart();mxStart();swStart();ivStart();bfStart();renderMap();updateStars();
 go(location.hash.slice(1)||'snap',false);
 window.__restartAll=seed=>{RSEED=seed;LESSON.forEach(k=>resetScore(k));pcStart();mxStart();swStart();ivStart();bfStart();updateStars();};
-/* ================= LIVE MODE: teacher sees the student's taps (PeerJS, optional) ================= */
+/* ================= LIVE MODE: teacher and student see each other's taps (optional) =================
+   Both devices connect to public relay servers (MQTT over secure WebSocket) and exchange small messages
+   on a topic made from the 4-digit code. No direct device-to-device link is needed, so it works on
+   Wi-Fi and mobile internet. Two relays are used at once; duplicate messages are dropped. */
 (function(){
 const LQ=new URLSearchParams(location.search);
-let peer=null,conn=null,role=null,applying=false,muteLocal=false,code='';
+let role=null,applying=false,muteLocal=false,code='',linked=false,clients=[],joinTm=null,giveUpTm=null,myId='',seen=new Set(),seq=0;
+const RELAYS=LQ.get('mqtt')?[LQ.get('mqtt')]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const bar=document.createElement('div');bar.id='liveBar';document.body.appendChild(bar);
 const modal=document.createElement('div');modal.id='liveModal';modal.innerHTML=`<div class="lmbox">
   <button class="lmx" id="lmClose">✕</button>
@@ -1319,42 +1323,58 @@ const btn=document.createElement('button');btn.className='tb livebtn';btn.id='li
 const $L=id=>document.getElementById(id);
 btn.onclick=()=>{modal.classList.add('on');};
 $L('lmClose').onclick=()=>modal.classList.remove('on');
-function setBar(st,txt){bar.className='on '+st;bar.innerHTML=`<span>${txt}</span>`+(role==='teacher'?`<button id="lbMute">${muteLocal?'🔇 Звук у меня выкл.':'🔈 Звук у меня вкл.'}</button>`:'')+`<button id="lbOff">✕ Выйти</button>`;
-  const m=$L('lbMute');if(m)m.onclick=()=>{muteLocal=!muteLocal;setBar(st,txt);};$L('lbOff').onclick=stop;}
-function stop(){try{conn&&conn.close();}catch(e){}try{peer&&peer.destroy();}catch(e){}conn=null;peer=null;role=null;muteLocal=false;bar.className='';bar.innerHTML='';}
-function loadPeer(cb){if(window.Peer)return cb();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=cb;s.onerror=()=>alert('Нет связи с сервером. Проверьте интернет.');document.head.appendChild(s);}
-function popts(){const h=LQ.get('peerhost');return h?{host:h,port:+(LQ.get('peerport')||9000),path:'/live',secure:false}:{};}
-const PFX='zip-english-mission-';
-$L('lmTeacher').onclick=()=>{loadPeer(()=>{stop();role='teacher';code=String(1000+Math.floor(Math.random()*9000));$L('lmT').style.display='';$L('lmS').style.display='none';$L('lmCode').textContent=code;
-  peer=new Peer(PFX+code,popts());
-  peer.on('error',e=>{$L('lmTst').textContent='Ошибка: '+(e.type||e)+'. Нажми Teacher ещё раз.';});
-  peer.on('connection',c=>{conn=c;c.on('open',()=>{const seed=(Date.now()%2147483647)||7;window.__restartAll(seed);c.send({t:'hello',seed,screen:cur});go(cur,false);
-      modal.classList.remove('on');muteLocal=true;setBar('ok','🟢 Live: ученик подключён');wire(c);});});});};
+let barSt='',barTxt='';
+function setBar(st,txt){barSt=st;barTxt=txt;bar.className='on '+st;bar.innerHTML=`<span>${txt}</span>`+(role==='teacher'?`<button id="lbMute">${muteLocal?'🔇 Звук у меня выкл.':'🔈 Звук у меня вкл.'}</button>`:'')+`<button id="lbOff">✕ Выйти</button>`;
+  const m=$L('lbMute');if(m)m.onclick=()=>{muteLocal=!muteLocal;setBar(barSt,barTxt);};$L('lbOff').onclick=()=>{send({t:'bye'});setTimeout(stop,150);};}
+function stop(){clearInterval(joinTm);clearTimeout(giveUpTm);clients.forEach(c=>{try{c.end(true);}catch(e){}});clients=[];role=null;linked=false;muteLocal=false;seen.clear();bar.className='';bar.innerHTML='';}
+function loadLib(cb){if(window.mqtt)return cb();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js';s.onload=cb;s.onerror=()=>alert('Нет связи с сервером. Проверьте интернет.');document.head.appendChild(s);}
+const base=c=>'zip-english-mission/v1/'+c;
+const inTopic=()=>base(code)+(role==='teacher'?'/s':'/t'), outTopic=()=>base(code)+(role==='teacher'?'/t':'/s');
+function anyUp(){return clients.some(c=>c.connected);}
+function connectAll(onFirst){myId=Math.random().toString(36).slice(2,10);let first=false;
+  RELAYS.forEach(url=>{let c;try{c=mqtt.connect(url,{clientId:'zip_'+myId+'_'+clients.length,clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:20});}catch(e){return;}
+    clients.push(c);
+    c.on('connect',()=>{c.subscribe(inTopic(),{qos:0});if(!first){first=true;onFirst();}if(linked)setBar('ok',role==='teacher'?'🟢 Live: ученик подключён':'🟢 Live');});
+    c.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString());}catch(e){return;}if(!m||!m.id||seen.has(m.id))return;seen.add(m.id);if(seen.size>800)seen=new Set([...seen].slice(-400));handle(m);});
+    c.on('offline',()=>{if(linked&&!anyUp())setBar('bad','🔴 Связь прервалась. Переподключаюсь…');});
+  });}
+function rawSend(m){m.id=myId+'.'+(++seq);const s=JSON.stringify(m);clients.forEach(c=>{if(c.connected)try{c.publish(outTopic(),s,{qos:0});}catch(e){}});}
+function send(m){if(linked&&!applying)rawSend(m);}
+function handle(m){
+  if(role==='teacher'){
+    if(m.t==='join'){const seed=(Date.now()%2147483647)||7;window.__restartAll(seed);linked=true;rawSend({t:'hello',seed,screen:cur});go0(cur,false);
+      modal.classList.remove('on');muteLocal=true;setBar('ok','🟢 Live: ученик подключён');return;}
+  }else{
+    if(m.t==='hello'){clearInterval(joinTm);clearTimeout(giveUpTm);linked=true;modal.classList.remove('on');setBar('ok','🟢 Live');}
+  }
+  if(m.t==='bye'){if(role)setBar('bad',role==='teacher'?'🔴 Ученик вышел':'🔴 Учитель вышел');return;}
+  if(linked)onData(m);}
+$L('lmTeacher').onclick=()=>{loadLib(()=>{stop();role='teacher';code=String(1000+Math.floor(Math.random()*9000));$L('lmT').style.display='';$L('lmS').style.display='none';$L('lmCode').textContent=code;$L('lmTst').textContent='Подключаюсь к серверу…';
+  connectAll(()=>{$L('lmTst').textContent='Жду ученика…';});
+  setTimeout(()=>{if(role==='teacher'&&!anyUp())$L('lmTst').textContent='Нет связи с сервером. Проверь интернет и нажми Teacher ещё раз.';},10000);});};
 $L('lmStudent').onclick=()=>{$L('lmS').style.display='';$L('lmT').style.display='none';$L('lmIn').focus();};
 $L('lmGo').onclick=()=>{const v=$L('lmIn').value.trim();if(!/^\d{4}$/.test(v)){$L('lmSst').textContent='Нужен код из 4 цифр';return;}
-  loadPeer(()=>{stop();role='student';$L('lmSst').textContent='Подключаюсь…';peer=new Peer(undefined,popts());
-    peer.on('error',e=>{$L('lmSst').textContent=e.type==='peer-unavailable'?'Код не найден. Проверь цифры.':'Ошибка связи: '+(e.type||e);});
-    peer.on('open',()=>{const c=peer.connect(PFX+v,{reliable:true});conn=c;wire(c);c.on('open',()=>{modal.classList.remove('on');setBar('ok','🟢 Live');});});});};
-function wire(c){c.on('data',onData);c.on('close',()=>{if(role)setBar('bad','🔴 Связь прервалась');});c.on('error',()=>{if(role)setBar('bad','🔴 Связь прервалась');});}
+  loadLib(()=>{stop();role='student';code=v;$L('lmSst').textContent='Подключаюсь…';
+    connectAll(()=>{rawSend({t:'join'});joinTm=setInterval(()=>rawSend({t:'join'}),2000);});
+    giveUpTm=setTimeout(()=>{if(role==='student'&&!linked){clearInterval(joinTm);$L('lmSst').textContent=anyUp()?'Учитель не найден. Проверь код или попроси учителя нажать Teacher ещё раз.':'Нет связи с сервером. Проверь интернет.';}},20000);});};
 function onData(m){applying=true;try{
-  if(m.t==='hello'){window.__restartAll(m.seed);go(m.screen,false);}
-  else if(m.t==='go'){go(m.s,false);}
+  if(m.t==='hello'){window.__restartAll(m.seed);go0(m.screen,false);}
+  else if(m.t==='go'){go0(m.s,false);}
   else if(m.t==='click'){const root=m.root==='doc'?document.body:document.querySelector(m.root);if(!root)return;const el=root.querySelectorAll('*')[m.idx];if(!el)return;
     if(typeof el.click==='function')el.click();else el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));const vis=el.closest('button,a,.pic,.reel,.hcard,.basket,.num,.pt,[data-p]')||el;vis.classList.remove('rtap');void vis.offsetWidth;vis.classList.add('rtap');
     if(role==='teacher'){const r=vis.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)vis.scrollIntoView({block:'center',behavior:'smooth'});}}
   }finally{applying=false;}}
-function send(m){if(conn&&conn.open&&!applying)try{conn.send(m);}catch(e){}}
-document.addEventListener('click',e=>{if(!conn||!e.isTrusted||applying)return;const t=e.target;if(t.closest('#liveBar,#liveModal,#liveBtn'))return;
+document.addEventListener('click',e=>{if(!linked||!e.isTrusted||applying)return;const t=e.target;if(t.closest('#liveBar,#liveModal,#liveBtn'))return;
   if(t.closest('a[target=_blank]'))return;
   const sec=t.closest('[data-s]');if(!sec)return; /* top bar: navigation is sent by go() */
-  const root=`[data-s="${sec.dataset.s}"]`;const r=sec;
-  const idx=Array.prototype.indexOf.call(r.querySelectorAll('*'),t);if(idx>=0)send({t:'click',root,idx});},true);
+  const root=`[data-s="${sec.dataset.s}"]`;
+  const idx=Array.prototype.indexOf.call(sec.querySelectorAll('*'),t);if(idx>=0)send({t:'click',root,idx});},true);
 const go0=go;go=function(s,p){go0(s,p);send({t:"go",s:cur});};try{window.go=go;}catch(e){}
 /* the teacher hears the student through the video call, so her own lesson stays quiet while linked (switchable) */
 const play0=HTMLMediaElement.prototype.play;
-HTMLMediaElement.prototype.play=function(){if(muteLocal&&conn){const a=this;setTimeout(()=>{try{a.dispatchEvent(new Event('ended'));}catch(e){}},300);return Promise.resolve();}return play0.call(this);};
-try{const sp0=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{if(muteLocal&&conn)return;sp0(u);};}catch(e){}
-window.__live={stop,state:()=>({role,open:!!(conn&&conn.open)})};
+HTMLMediaElement.prototype.play=function(){if(muteLocal&&linked){const a=this;setTimeout(()=>{try{a.dispatchEvent(new Event('ended'));}catch(e){}},300);return Promise.resolve();}return play0.call(this);};
+try{const sp0=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{if(muteLocal&&linked)return;sp0(u);};}catch(e){}
+window.__live={stop,state:()=>({role,open:linked&&anyUp()})};
 })();
 
 }
