@@ -993,8 +993,8 @@ body.role-k .tv{display:none!important}
       <span class="level-tag" style="background:#1b1f4b">HOMEWORK</span>
       <h2 class="title">🕵️ Secret mission: Peter Rabbit</h2>
       <div class="hwsteps8">
-        <div class="hws8"><b>1</b><div>▶ Watch the video: 0:00–2:30.<small>Посмотри видео с начала до 2:30 (первая серия).</small><div><a class="btn blue" id="hwVideo" href="https://www.youtube.com/watch?v=G6FWfjfvrNQ" target="_blank" rel="noopener">▶ Watch: Peter Rabbit 🐰</a></div></div></div>
-        <div class="hws8"><b>2</b><div>👂 Listen and choose.<small>Послушай варианты и выбери правильный.</small></div></div>
+        <div class="hws8"><b>1</b><div>▶ Watch the video: 0:00–2:30.<small>Посмотри видео с начала до 2:30 (первая серия). Не нужно понимать каждое слово, смотри на картинки. Можно включить английские субтитры и посмотреть 2 раза.</small><div><a class="btn blue" id="hwVideo" href="https://www.youtube.com/watch?v=G6FWfjfvrNQ" target="_blank" rel="noopener">▶ Watch: Peter Rabbit 🐰</a></div></div></div>
+        <div class="hws8"><b>2</b><div>👆 Choose the right word.<small>Выбери правильное слово.</small></div></div>
       </div>
       <div class="game"><div class="gtag">🎮 WATCH AND CHOOSE</div>
         <div class="hwc8" id="hwCards"></div>
@@ -1417,15 +1417,15 @@ const HWQ=[['🐰','There are ',['four','five'],' little rabbits.'],['🏷️','
  ['🙃','Peter is ',['naughty','good'],'.'],['🛍️','Mrs Rabbit goes into ',['town','the garden'],'.']];
 let hwOk=new Set();
 const hwFull=q=>q[1]+q[2][0]+q[3];
-function hwDraw(){$('hwCards').innerHTML=HWQ.map((q,i)=>{const ok=hwOk.has(i);const opts=ok?'':`<div class="hwopts">${(i%2?[1,0]:[0,1]).map(j=>`<button class="hwo" data-i="${i}" data-j="${j}">${q[2][j]} 🔊</button>`).join('')}</div>`;
+function hwDraw(){$('hwCards').innerHTML=HWQ.map((q,i)=>{const ok=hwOk.has(i);const opts=ok?'':`<div class="hwopts">${(i%2?[1,0]:[0,1]).map(j=>`<button class="hwo" data-i="${i}" data-j="${j}">${q[2][j]}</button>`).join('')}</div>`;
   return `<div class="hwq${ok?' ok':''}"><div class="s"><span class="qe">${q[0]}</span>${esc(q[1])}<span style="white-space:nowrap"><span class="hwgap">${ok?esc(q[2][0]):'?'}</span>${esc(q[3].split(' ')[0])}</span>${esc(q[3].includes(' ')?q[3].slice(q[3].indexOf(' ')):'')}${ok?' ✅':''}</div>${opts}</div>`;}).join('');
   const all=hwOk.size===HWQ.length;$('hwWrite').style.display=all?'':'none';
   $('hwList').innerHTML=HWQ.map(q=>`<div class="hwli">${q[0]} ${nw(hwFull(q),`<button class="say" data-say="${esc(hwFull(q))}">🔊</button>`)}</div>`).join('');}
 function hwStart(){hwOk=new Set();$('hwTalk').innerHTML='';hwDraw();}
 $('hwCards').onclick=e=>{const b=e.target.closest('.hwo');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,q=HWQ[i];
-  if(j!==0){natPlay(q[2][j])||say(q[2][j]);b.classList.add('wrong');shake(b);$('hwTalk').innerHTML=zipLine('Hmm… Watch the video again! 🎬');return;}
-  hwOk.add(i);say(hwFull(q));$('hwTalk').innerHTML=zipLine('<span class="ok">Yes! '+esc(hwFull(q))+'</span>');
-  if(hwOk.size===HWQ.length){confetti();setTimeout(()=>{$('hwTalk').innerHTML=zipLine('<span class="ok">Super! Now write the sentences in your notebook!</span>');say('Super! Now write the sentences in your notebook!');},1200);}
+  if(j!==0){b.classList.add('wrong');shake(b);$('hwTalk').innerHTML=zipLine('Hmm… Watch the video again! 🎬');return;}
+  hwOk.add(i);$('hwTalk').innerHTML=zipLine('<span class="ok">Yes! '+esc(hwFull(q))+'</span>');
+  if(hwOk.size===HWQ.length){confetti();setTimeout(()=>{$('hwTalk').innerHTML=zipLine('<span class="ok">Super! Now write the sentences in your notebook!</span>');},1200);}
   hwDraw();};
 /* ---- Level 5 (Lulu): question frame with a gap for the small word ---- */
 const IVG=[{f:'___ you got a pet?',w:'Have',o:['Have','Do','Can','Are']},
